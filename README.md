@@ -1,6 +1,6 @@
 # Madou Melody: game summary
 
-As of 1 January 2027, commit `de6e4e4` on `main` in [shirocat7/madou-melody](https://github.com/shirocat7/madou-melody).
+As of 1 January 2027, commit `d833b70` on `main` in [shirocat7/madou-melody](https://github.com/shirocat7/madou-melody).
 
 ## What it is
 
@@ -19,9 +19,17 @@ A fast 2D action platformer about a magical girl who swaps between three costume
 |---|---|---|---|
 | Ninja | Speed | Runs 35% faster; wall slide and wall jump | Ninja star: flies straight ahead, 1 damage |
 | Valkyrie | Attack | 50% more damage | Greatsword: one slow, wide swing, 3 damage with the passive; the only thing that breaks crystal |
-| Iron Maiden | Defense | Takes half damage | Shield: hold to block and to pass through noise beams; raise it within 0.16 s of impact to parry |
+| Iron Maiden | Defense | Takes half damage | Shield: hold to block from the front and to pass through noise beams; raise it within 0.16 s of impact to parry |
 
-A parry reflects shots and staggers enemies. Health is five hearts: a normal hit costs one heart, or half a heart as Iron Maiden. Spikes and falls send her back to the checkpoint in any costume.
+Health is five hearts: a normal hit costs one heart, or half a heart as Iron Maiden. Spikes and falls send her back to the checkpoint in any costume.
+
+## Shield and parry
+
+- **Parry:** reflects shots, staggers enemies and refills the shield. The next star or greatsword hit within 1.6 seconds does double damage. Iron Maiden cannot attack, so using the bonus means swapping.
+- **Missed parry:** she cannot parry again until 0.32 seconds after the window closes. Raising the shield again too early only blocks, and restarts that wait.
+- **Blocking:** the shield takes three hits, and the Brute's hammer counts as two. It recovers while lowered. When it breaks, it is gone for 2.2 seconds.
+- **Limits:** it covers only the front, and she moves at half speed with it raised, in the air too. Speed carried from Ninja still fades gradually.
+- **Signals:** the shield is gold while a parry is possible and grey when it can only block. Dots above her head show the hits left, and a gold ring shows the time left on the bonus hit.
 
 ## Default controls
 
@@ -42,7 +50,7 @@ Down plus jump drops through thin platforms. Keys can be remapped, and touch con
 | Mute | 3 | Patrols the ground; hurts on contact |
 | Bell | 1 | Hovers in jump paths; returns after about 6 seconds |
 | Horn | 4 | Fires shots that can be parried back |
-| Brute (boss) | 18 | Armoured until its hammer swing is parried, then open for 2.6 seconds; beating it opens the gate to the goal |
+| Brute (boss) | 18 | Armoured until its hammer swing is parried, then open for 1.5 seconds; beating it opens the gate to the goal |
 
 ## Level flow
 
@@ -63,7 +71,8 @@ Rose sky, piano-key platforms and a hand-drawn vector style. Each costume has it
 
 ## Status
 
-- **Checked with scripted runs:** costume rules, gaps, climbs, the bell pit, beams and the boss, one section at a time.
-- **Not checked yet:** a full start-to-finish playthrough by a person, and gamepad and touch controls.
+- **Checked with scripted runs:** a full start-to-finish run, costume rules, gaps, climbs, the bell pit, beams, the boss, and the parry against mashing and constant blocking.
+- **Not checked yet:** a full start-to-finish playthrough by a person, how the new parry feels, and gamepad and touch controls.
 - **Removed in the redesign:** dash, double jump, three-hit combo and downward bounce.
-- **To tune by feel:** Ninja speed and the parry window have live sliders under the game, alongside the movement values.
+- **Known issue:** swapping cancels the greatsword's recovery, which allows much faster swings.
+- **To tune by feel:** Ninja speed, the parry window, parry recovery and the parry bonus hit have live sliders under the game, alongside the movement values.
