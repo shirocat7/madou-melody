@@ -1,0 +1,16 @@
+<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Madou Melody sprite preview</title>
+<style>body{margin:0;font:16px system-ui;background:#351a33;color:#fff6ec}header{display:flex;gap:14px;flex-wrap:wrap;align-items:center;padding:12px 16px}select,button,input{font:inherit}button,select{padding:6px 10px}label{display:flex;gap:6px;align-items:center}canvas{image-rendering:pixelated;display:block;max-width:100%}#v{margin:0 auto}#strip{padding:16px;overflow:auto}#n{padding:0 16px 20px;opacity:.85}</style>
+<header><label>Sprite <select id="s"></select></label><label>Animation <select id="a"></select></label><button id="p">Pause</button><button id="b">Step</button><label>Speed <input id="r" type="range" min=".1" max="2" step=".1" value="1"></label><label><input id="h" type="checkbox" checked>Hitbox</label><label><input id="f" type="checkbox">Flip</label><span id="i"></span></header>
+<canvas id="v" width="720" height="480"></canvas><div id="strip"><canvas id="t"></canvas></div><div id="n">Changing sprite keeps the animation and frame, so swapping between costumes shows whether their poses line up.</div>
+<script>/*ART*//*END ART*/
+const $=i=>document.getElementById(i),im=new Image();im.src=ART.src;let k=0,t=0,play=true,last=0;const Z=8;
+const fill=(e,o,v)=>{e.replaceChildren(...o.map(x=>new Option(x,x)));if(o.includes(v))e.value=v};
+function pick(){const v=$('a').value;fill($('a'),Object.keys(ART.sprites[$('s').value].anims),v);k%=fr().length;strip()}
+const fr=()=>ART.sprites[$('s').value].anims[$('a').value];
+const put=(c,f,x,y)=>f[2]&&c.drawImage(im,f[0],f[1],f[2],f[3],x+f[4],y+f[5],f[2],f[3]);
+function strip(){const F=fr(),c=$('t');c.width=F.length*68*3;c.height=60*3;const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.scale(3,3);F.forEach((f,i)=>{g.fillStyle=i%2?'#ffc0b0':'#ffd9c0';g.fillRect(i*68,0,68,60);put(g,f,i*68+34,54)})}
+function draw(n){requestAnimationFrame(draw);const d=n-last;last=n;const F=fr();if(play){t+=d*$('r').value;while(t>F[k%F.length][6]){t-=F[k%F.length][6];k=(k+1)%F.length}}
+ const g=$('v').getContext('2d');g.setTransform(1,0,0,1,0,0);g.fillStyle='#ffc0b0';g.fillRect(0,0,720,480);g.fillStyle='#4a2547';g.fillRect(0,440,720,40);g.imageSmoothingEnabled=false;g.setTransform($('f').checked?-Z:Z,0,0,Z,360,440);put(g,F[k],0,0);
+ const q=ART.sprites[$('s').value].hit;if(q&&$('h').checked){g.strokeStyle='#e2204a';g.lineWidth=.25;g.strokeRect(-q[0]/2,-q[1],q[0],q[1])}$('i').textContent=`Frame ${k+1} of ${F.length}, ${F[k][6]} ms`}
+fill($('s'),Object.keys(ART.sprites),'heroine');im.decode().then(()=>{pick();requestAnimationFrame(draw)});$('s').onchange=pick;$('a').onchange=()=>{k=0;t=0;strip()};$('p').onclick=()=>{play=!play;$('p').textContent=play?'Pause':'Play'};$('b').onclick=()=>{play=false;$('p').textContent='Play';k=(k+1)%fr().length};
+</script></html>
