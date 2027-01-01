@@ -100,7 +100,7 @@ const PW=12,PH=28;
    cp[0] is the start. beams: [x,top,bottom,{sweep,per}] moves, {on,off,ph} switches. rooms: gate columns that shut until the room is clear.
    Rooms can add their gate rows: [left,right,top,bottom]. An enemy's y is the floor it stands on, except 'snatch': the first open row under its ceiling.
    bridges: [x0,x1,y,{dir,delay,rate,trig}] blood bridges. One appears when she runs toward it within trig tiles of its near end (never just from standing at a checkpoint), then vanishes from that end at rate tiles/s after delay seconds.
-   inside: [x0,y0,x1,y1] back walls of buildings. npc: {at:[x,y],to,see,lines} Xiao Xiao's silhouette: waits until Melody is see tiles away, walks to x=to and is gone.
+   inside: [x0,y0,x1,y1] back walls of buildings. npc: {at:[x,y],see,wait,talk,exit,lines} Xiao Xiao's silhouette: notices Melody see tiles away, waits (talk: until her lines end or Melody gets close), then runs right until she is off the screen, or out through the goal if exit is set. Gaps do not stop her and nothing attacks her.
    chat: {checkpoint:[[who,text],...]} captions shown once when that checkpoint is reached. None of these stop play. ch: which chapter (0 is the tutorial).
    boss: where the Brute wakes, the gate it opens and the one that shuts behind her. water: rise in tiles/s and its level at each checkpoint. */
 const LEVELS=[
@@ -202,9 +202,9 @@ const LEVELS=[
   ['snatch',154.5,7],['snatch',162,7],['mute',165,13],['snatch',168,7],['snatch',175.5,7]],
  gems:[[24.5,35],[28.5,26.6],[58,31.2],[88.7,26.3],[78.8,23.3],[111,10.2],[132.8,15.8],[165,8.2]],
  hint:[],
- npc:[{at:[39,36],to:43,see:15,wait:.3,lines:[['Melody','Xiao Xiao? Wait!']]},
-  {at:[102,15],to:107,see:12,wait:.1},
-  {at:[178,13],to:183,see:17,wait:.3,lines:[['Xiao Xiao','Keep up, Melody. I have so little time.']]}],
+ npc:[{at:[39,36],see:15,wait:.3,lines:[['Melody','Xiao Xiao? Wait!']]},
+  {at:[102,15],see:12,wait:.1},
+  {at:[178,13],exit:1,see:17,wait:.3,lines:[['Xiao Xiao','Keep up, Melody. I have so little time.']]}],
  chat:{0:[['Melody','Of all places, she came to my school.'],['Melody','I sat in class here this morning.']],5:[['Melody','She never used to run from me.']]}},
  {id:'red-thread',name:'Red Thread',ch:1,w:207,h:26,
   ops:[
@@ -223,9 +223,9 @@ const LEVELS=[
    ['mute',129,19],['mute',144,13],['bell',164,12.6],['mute',168,19],['bell',179,15.8],['mute',192,13],['horn',199,13]],
   beams:[[90.5,14,18],[131,0,12],[174,0,12]],
   gems:[[42.5,17.5],[49,10],[87,9.5],[95.5,17.5],[135,10],[144,9.8],[165,17.5],[168.5,10]],
-  npc:[{at:[23,13],to:26,see:20,wait:.5,lines:[['Xiao Xiao','You came! Run, it will not hold for long.']]},
-   {at:[71.5,13],to:75,see:16,wait:.2,lines:[['Xiao Xiao','This way. Stay close to me.']]},
-   {at:[118,13],to:122,see:17,wait:1,lines:[['Melody','Xiao Xiao! You look pale. Stop for a moment.'],['Xiao Xiao','I cannot. Every bridge costs me blood.'],['Xiao Xiao','I have two left in me, if we hurry.']]}],
+  npc:[{at:[23,13],see:20,wait:.5,lines:[['Xiao Xiao','You came! Run, it will not hold for long.']]},
+   {at:[71.5,13],see:16,wait:.2,lines:[['Xiao Xiao','This way. Stay close to me.']]},
+   {at:[118,13],see:17,talk:1,lines:[['Melody','Xiao Xiao! You look pale. Stop for a moment.'],['Xiao Xiao','I cannot. Every bridge costs me blood.'],['Xiao Xiao','I have two left in me, if we hurry.']]}],
   chat:{0:[['Melody','Red light on the rooftops. That must be her.']]},
   hint:[]},
  {id:'unread',name:'Unread',ch:1,w:234,h:24,
@@ -242,7 +242,7 @@ const LEVELS=[
  en:[['warden',34,18],['warden',61,18],['bell',91.5,14.6],['warden',115,18],['horn',122,18],['warden',144,18],['warden',157,18],['mute',178,18],['snatch',181,12],['warden',186,18]],
  rooms:[[47,68,7,17],[138,163,7,17],[171,191,12,17]],
  gems:[[40.5,12.2],[59,9.2],[91.5,12.2],[99,7.6],[117,10.4],[159,12.2],[181,14.2]],
- npc:[{at:[12,18],to:17,see:14,lines:[['Xiao Xiao','The door was like this when I got here.']]},{at:[199,18],to:203,see:8,lines:[['Xiao Xiao','Still with me? Good.'],['Xiao Xiao','It was quiet when I came through.']]}],
+ npc:[{at:[12,18],see:14,lines:[['Xiao Xiao','The door was like this when I got here.']]},{at:[199,18],see:8,lines:[['Xiao Xiao','Still with me? Good.'],['Xiao Xiao','It was quiet when I came through.']]}],
  chat:{1:[['Group chat','Stew on Friday. Who is bringing bread?'],['Group chat','Nobody use the blue mug. It is still Melody\'s.']],
   2:[['Group chat','Two of us are late back from patrol.'],['Group chat','It is probably nothing. I will go and look.']],
   3:[['Group chat','Nobody is answering now. Is anyone there?'],['Group chat','Lock the doors. Stay together.']],
@@ -282,8 +282,14 @@ function stepBridges(p,dt){(LV.bridges||[]).forEach((b,k)=>{const [x0,x1,y]=b,o=
 /* captions: S.cap holds the lines left and the time the current one has been up */
 const capT=q=>1.3+q[1].length*.055;
 function caption(l){if(l)S.cap={l:[...(S.cap?S.cap.l:[]),...l],t:S.cap?S.cap.t:0}}
-const NPCV=92;
-function stepNpc(p,dt){(LV.npc||[]).forEach((q,k)=>{if(S.npc[k]<0){if(abs(p.x-q.at[0]*T)<(q.see||14)*T&&abs(p.y-q.at[1]*T)<160){S.npc[k]=0;caption(q.lines)}}else S.npc[k]+=dt});
+/* S.npc: null until she notices Melody, then {t,x,y,run,air,gone}. Always faster than Melody, so she cannot be caught */
+const floorNear=(x,y)=>{const a=Math.floor(x/T),b=Math.round(y/T);for(const d of [0,-1,1,-2,2,-3,3]){const t=tile(a,b+d);if((isS(t)||t===2||t===7)&&!isS(tile(a,b+d-1))&&!isS(tile(a,b+d-2)))return (b+d)*T}return null};
+function stepNpc(p,dt){(LV.npc||[]).forEach((q,k)=>{const X=q.at[0]*T,Y=q.at[1]*T;let n=S.npc[k];
+    if(!n){if(abs(p.x-X)<(q.see||14)*T&&abs(p.y-Y)<160){S.npc[k]={t:0,x:X,y:Y,run:0,air:0,gone:0};caption(q.lines)}return}
+    if(n.gone)return;n=S.npc[k]={...n,t:n.t+dt};
+    if(!n.run){const w=q.talk?q.lines.reduce((a,l)=>a+capT(l),0):q.wait??.9;if(n.t>w||n.x-p.x<110)n.run=1;return}
+    n.x+=Math.max(300,p.vx+200)*dt;const f=floorNear(n.x,n.y);n.air=f==null?1:0;if(f!=null)n.y=toward(n.y,f,420*dt);
+    if(n.x-p.x>680||n.x>W*T+20||q.exit&&n.x>GOAL.x||f==null&&isS(tile(Math.floor(n.x/T),Math.floor((n.y-10)/T))))n.gone=1});
   if(S.cap){const t=S.cap.t+dt;S.cap=t<capT(S.cap.l[0])?{l:S.cap.l,t}:S.cap.l.length>1?{l:S.cap.l.slice(1),t:0}:null}}
 function stepLevel(p,dt){
   (LV.rooms||[]).forEach(([a,b,u=0,v=17],k)=>{if(S.rooms[k]===0&&p.x>(a+1)*T+10&&p.x<b*T-10&&p.y>u*T&&p.y<=(v+1)*T){S.rooms[k]=1;shutter(a,u,v,1);shutter(b,u,v,1);fx('shut')}
@@ -297,7 +303,7 @@ let S,quiet=false;
 const fx=(n,...a)=>{if(!quiet)FX[n]?.(...a)};
 const PLAIN=3; // school uniform: no passive. Hold action to raise the wand, let go to become a random costume. She starts and respawns in it, and cannot swap back to it
 function newPlayer(cp){const [cx,cy]=CP[cp];return {x:cx*T,y:cy*T,ox:cx*T,oy:cy*T,vx:0,vy:0,f:1,c:PLAIN,wand:false,wT:0,ground:true,coy:0,jb:0,ab:0,jumping:false,starCd:0,throwT:0,wallT:0,wallD:0,slide:false,lock:0,atk:null,guard:false,gT:0,parT:0,parCd:0,gp:GUARD,gb:0,gr:0,rip:0,hp:MAXHP,inv:0,hurtT:0,drop:0,inBeam:-1}}
-function newRun(){S={p:newPlayer(0),map:buildMap(),en:makeEn(),orb:[],star:[],notes:NOTES.map(()=>0),rooms:(LV.rooms||[]).map(()=>0),br:(LV.bridges||[]).map(()=>-1),npc:(LV.npc||[]).map(()=>-1),cap:LV.chat?.[0]?{l:LV.chat[0],t:0}:null,told:[],shut:false,water:LV.water?.at[0],cp:0,t:0,stop:0,dead:0,win:false,deaths:0,chain:0,chT:0,best:0,lastC:-1}}
+function newRun(){S={p:newPlayer(0),map:buildMap(),en:makeEn(),orb:[],star:[],notes:NOTES.map(()=>0),rooms:(LV.rooms||[]).map(()=>0),br:(LV.bridges||[]).map(()=>-1),npc:(LV.npc||[]).map(()=>null),cap:LV.chat?.[0]?{l:LV.chat[0],t:0}:null,told:[],shut:false,water:LV.water?.at[0],cp:0,t:0,stop:0,dead:0,win:false,deaths:0,chain:0,chT:0,best:0,lastC:-1}}
 function cloneS(s){return {...s,p:{...s.p,atk:s.p.atk&&{...s.p.atk,hit:s.p.atk.hit.slice()}},map:s.map.slice(),en:s.en.map(e=>({...e})),orb:s.orb.map(o=>({...o})),star:s.star.map(o=>({...o})),notes:s.notes.slice(),rooms:s.rooms.slice(),br:s.br.slice(),npc:s.npc.slice(),told:s.told.slice()}}
 const tile=(tx,ty)=>tx<0||tx>=W?1:ty>=H?0:S.map[(ty<0?0:ty)*W+tx];
 const isS=t=>t===1||t===4||t===5||t===6||t===8,isO=t=>t===2||t===7; // solid, one-way
@@ -768,9 +774,9 @@ function insides(cx,cy){for(const [x0,y0,x1,y1] of LV.inside||[]){const X=x0*T,Y
   c.fillStyle='#14173a';c.fillRect(X,Y,w,h);c.fillStyle='#0f1230';c.fillRect(X,Y+h-26,w,26);
   if(h>=80)for(let a=X+50;a+44<X+w;a+=120){const d=Y+Math.round(h*.25);c.fillStyle='#0b0d26';c.fillRect(a-2,d-2,44,40);c.fillStyle='#1d2250';c.fillRect(a,d,40,36);c.fillStyle='#0b0d26';c.fillRect(a+19,d,2,36);c.fillRect(a,d+17,40,2)}}}
 function bridgeMarks(t){(LV.bridges||[]).forEach(([x0,x1,y],k)=>{if(S.br[k]>=0)return;c.fillStyle='#e2204a';c.globalAlpha=.35;for(let x=x0;x<=x1;x++)c.fillRect(x*T+7,y*T+1,5,2);c.globalAlpha=1})}
-function npcs(t){(LV.npc||[]).forEach((q,k)=>{const s=S.npc[k],x0=q.at[0]*T,to=(q.to??q.at[0])*T,far=abs(to-x0),wait=q.wait??.9,go=s<0?0:Math.max(0,s-wait)*NPCV,left=far?far-go:(q.lines||[]).reduce((n,l)=>n+capT(l),1)*NPCV-go;if(left<-30)return;
-  const d=sgn(to-x0),x=x0+d*Math.min(far,go),f=go>0&&d?d:sgn(S.p.x-x)||1,y=q.at[1]*T,A=art('heroine');c.globalAlpha=clamp((left+30)/30,0,1);
-  if(A){const F=go>0&&d?timed(A.run||A.walk||A.idle,t):timed(A.idle,t);blit(F,snap(x),y,f,'#8c1735')}else{c.fillStyle='#8c1735';c.fillRect(x-5,y-36,10,36)}c.globalAlpha=1})}
+function npcs(t){(LV.npc||[]).forEach((q,k)=>{const n=S.npc[k];if(n?.gone)return;const x=n?n.x:q.at[0]*T,y=n?n.y:q.at[1]*T,run=n?.run,A=art('heroine');
+  if(run&&n.air){c.fillStyle='#e2204a';for(let j=0;j<5;j++){c.globalAlpha=1-j*.19;c.fillRect(Math.round(x)+6-j*12,Math.round(y),12,3)}c.globalAlpha=1} // her own bridge, gone as soon as she has passed
+  if(A)blit(run?timed(A.run,t*1.4):timed(A.idle,t),snap(x),snap(y),run?1:sgn(S.p.x-x)||1,'#8c1735');else{c.fillStyle='#8c1735';c.fillRect(x-5,y-36,10,36)}})}
 function newFoe(e,t){const b=(q,x,y,w,h)=>{c.fillStyle=e.hurt>0?CREAM:q;c.fillRect(Math.round(x),Math.round(y),w,h)};
   if(e.k=='snatch'){const up=e.y-e.hy;b('#4d5590',-1,-22-up,2,up+2);const o=e.st===1||e.st===2,g=o?5:0;
     b(INK,-9,-22,18,14);b('#4b628f',-7,-20,14,10);b('#7f9ccb',-7,-20,14,2);b(INK,-3,-18,7,6);b(o?'#ffd84a':'#8a3350',-2,o?-17:-15,5,o?4:1);
