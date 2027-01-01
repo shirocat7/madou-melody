@@ -1,19 +1,18 @@
 {
   "palette": {
-    "ink":"#351a33","plum":"#4a2547","plum2":"#5b3157","mauve":"#7a4570","violet":"#8a3f74",
-    "hairDark":"#3a2f86","hair":"#5146b4","hairLight":"#7d74e0",
-    "skin":"#ffe0cc","skinShade":"#eeb8a6","blush":"#ff9f9f",
-    "tealDeep":"#0d4a50","tealDark":"#07776e","teal":"#0aa396","tealPale":"#a8f5e4",
-    "crimsonDark":"#a31540","crimson":"#e2204a","crimsonPale":"#ffc2cb",
-    "steelDark":"#3d5378","steel":"#6685b3","steelLight":"#a9bdd8","steelPale":"#dbe8f8",
-    "goldDark":"#b87400","gold":"#f0a400",
-    "cream":"#fff6ec","creamShade":"#e9cfc4","crystal":"#4fb6d6","crystalLight":"#a9e8f5","white":"#ffffff"
+    "ink":"#351a33", "plum":"#4a2547", "plum2":"#5b3157", "mauve":"#7a4570", "violet":"#8a3f74",
+    "hairDark":"#3a2f86", "hair":"#5146b4", "hairLight":"#7d74e0", "skin":"#ffe0cc", "skinShade":"#eeb8a6",
+    "blush":"#ff9f9f", "tealDeep":"#0d4a50", "tealDark":"#07776e", "teal":"#0aa396", "tealPale":"#a8f5e4",
+    "crimsonDark":"#a31540", "crimson":"#e2204a", "crimsonPale":"#ffc2cb", "steelDark":"#3d5378", "steel":"#6685b3",
+    "steelLight":"#a9bdd8", "steelPale":"#dbe8f8", "goldDark":"#b87400", "gold":"#f0a400", "cream":"#fff6ec",
+    "creamShade":"#e9cfc4", "crystal":"#4fb6d6", "crystalLight":"#a9e8f5", "white":"#ffffff", "girlInk":"#2b1b33",
+    "girlHair":"#503645", "girlHairLight":"#8d6868", "girlHairDark":"#3b2738", "girlSkin":"#ffe2c8", "girlSkinShade":"#f0ad90",
+    "girlWhite":"#fffaf3", "girlWhiteShade":"#c3c6e2", "girlWhiteEdge":"#8b8fbb", "girlNavy":"#36437a", "girlNavyLight":"#5a6db0",
+    "girlNavyDark":"#252c56", "girlRed":"#e5343f", "girlRedDark":"#a3213d", "girlEye":"#6a55bd", "girlShoe":"#6b3b34", "girlMouth":"#b3263f"
   },
   "sprites": {
-    "ninja": {"group":"girl","size":[64,56],"pivot":[32,50],"hitbox":[12,28],"grounded":["idle","run","land","throw"],
-      "tags":{"idle":4,"run":8,"jump":1,"apex":1,"fall":2,"land":1,"slide":2,"throw":2,"throwAir":2,"hurt":1}},
-    "mute": {"size":[40,36],"pivot":[20,33],"hitbox":[22,20],"grounded":["walk","hurt"],"tags":{"walk":6,"hurt":1}},
-    "tiles": {"size":[20,20],"pivot":[0,0],
-      "tags":{"fill":3,"left":1,"right":1,"bottom":1,"key":1,"keyDown":3,"blackKey":1,"thin":4,"spikes":1,"crystal":1,"gate":1}}
+    "heroine": {"group": "girl", "size": [64, 56], "pivot": [39, 52], "hitbox": [12, 28], "grounded": ["idle", "idleBlink", "land"], "tags": {"idle": 12, "idleBlink": 12, "run": 8, "jump": 2, "apex": 1, "fall": 4, "land": 2, "hurt": 4}},
+    "mute": {"size": [40, 36], "pivot": [20, 33], "hitbox": [22, 20], "grounded": ["walk", "hurt"], "tags": {"walk": 6, "hurt": 1}},
+    "tiles": {"size": [20, 20], "pivot": [0, 0], "tags": {"fill": 3, "left": 1, "right": 1, "bottom": 1, "key": 1, "keyDown": 3, "blackKey": 1, "thin": 4, "spikes": 1, "crystal": 1, "gate": 1}}
   }
 }

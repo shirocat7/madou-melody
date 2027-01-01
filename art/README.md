@@ -23,13 +23,17 @@ Needs [Node.js](https://nodejs.org) 22.2 or newer. There is nothing to install w
 - One art pixel is one game pixel. The view is 640x360, tiles are 20x20, and her hitbox is 12x28.
 - Characters face right. The game flips them.
 - Keep tag names, frame counts and the ground line (pivot) as in `spec.json`. To change a frame count, change it there too.
+- `heroine` is the plain costume. Until a costume has its own sprite, the game draws the plain heroine for it with the ribbon and braid tie in the costume colour.
 - Costumes share the group `girl` and should use the same tags and poses, so a mid-animation swap lines up.
-- The long hair tails are drawn by the game, because they swing with her movement.
+
+## Still placeholders
+
+`mute` and `tiles` are test art from before the style was chosen. Throwing and wall sliding have no frames of their own yet, and the sword and shield are still vector drawings.
 
 ## Scripts that draw
 
-`npm run art:draw` regenerates the first-pass sprites from `tools/draw`. It skips any file edited by hand since then; `--force` on a single script replaces it.
+`npm run art:draw` regenerates the placeholder Mute and tiles from `tools/draw`. It skips any file edited by hand since then. `heroine.aseprite` has no script here; edit it in Aseprite.
 
 ## Adding a costume
 
-Save `valkyrie.aseprite` or `maiden.aseprite` in `src` and add it to `spec.json`. The game uses it as soon as it is built; until then that costume keeps its vector drawing. The sword swing and shield poses still need to be connected in `girlFrame` in `index.html`.
+Save `ninja.aseprite`, `valkyrie.aseprite` or `maiden.aseprite` in `src`, add it to `spec.json` with the same tags as `heroine`, and run `npm run art`. The game uses it straight away.

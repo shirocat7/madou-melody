@@ -12,5 +12,5 @@ function strip(){const F=fr(),c=$('t');c.width=F.length*68*3;c.height=60*3;const
 function draw(n){requestAnimationFrame(draw);const d=n-last;last=n;const F=fr();if(play){t+=d*$('r').value;while(t>F[k%F.length][6]){t-=F[k%F.length][6];k=(k+1)%F.length}}
  const g=$('v').getContext('2d');g.setTransform(1,0,0,1,0,0);g.fillStyle='#ffc0b0';g.fillRect(0,0,720,480);g.fillStyle='#4a2547';g.fillRect(0,440,720,40);g.imageSmoothingEnabled=false;g.setTransform($('f').checked?-Z:Z,0,0,Z,360,440);put(g,F[k],0,0);
  const q=ART.sprites[$('s').value].hit;if(q&&$('h').checked){g.strokeStyle='#e2204a';g.lineWidth=.25;g.strokeRect(-q[0]/2,-q[1],q[0],q[1])}$('i').textContent=`Frame ${k+1} of ${F.length}, ${F[k][6]} ms`}
-fill($('s'),Object.keys(ART.sprites),'ninja');im.decode().then(()=>{pick();requestAnimationFrame(draw)});$('s').onchange=pick;$('a').onchange=()=>{k=0;t=0;strip()};$('p').onclick=()=>{play=!play;$('p').textContent=play?'Pause':'Play'};$('b').onclick=()=>{play=false;$('p').textContent='Play';k=(k+1)%fr().length};
+fill($('s'),Object.keys(ART.sprites),'heroine');im.decode().then(()=>{pick();requestAnimationFrame(draw)});$('s').onchange=pick;$('a').onchange=()=>{k=0;t=0;strip()};$('p').onclick=()=>{play=!play;$('p').textContent=play?'Pause':'Play'};$('b').onclick=()=>{play=false;$('p').textContent='Play';k=(k+1)%fr().length};
 </script></html>
