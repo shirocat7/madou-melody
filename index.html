@@ -119,7 +119,8 @@ const NOTES=[];{const n=(x,y)=>NOTES.push({x:x*T,y:y*T});
 /* ───────── simulation (no drawing in here) ───────── */
 let S,quiet=false;
 const fx=(n,...a)=>{if(!quiet)FX[n]?.(...a)};
-function newPlayer(cp){const [cx,cy]=CP[cp];return {x:cx*T,y:cy*T,ox:cx*T,oy:cy*T,vx:0,vy:0,f:1,c:0,ground:true,coy:0,jb:0,ab:0,jumping:false,starCd:0,throwT:0,wallT:0,wallD:0,slide:false,lock:0,atk:null,guard:false,gT:0,parT:0,parCd:0,gp:GUARD,gb:0,gr:0,rip:0,hp:MAXHP,inv:0,hurtT:0,drop:0,inBeam:-1}}
+const PLAIN=3; // school uniform: no passive and no action. She starts and respawns in it, and cannot swap back to it
+function newPlayer(cp){const [cx,cy]=CP[cp];return {x:cx*T,y:cy*T,ox:cx*T,oy:cy*T,vx:0,vy:0,f:1,c:PLAIN,ground:true,coy:0,jb:0,ab:0,jumping:false,starCd:0,throwT:0,wallT:0,wallD:0,slide:false,lock:0,atk:null,guard:false,gT:0,parT:0,parCd:0,gp:GUARD,gb:0,gr:0,rip:0,hp:MAXHP,inv:0,hurtT:0,drop:0,inBeam:-1}}
 function newRun(){S={p:newPlayer(0),map:buildMap(),en:makeEn(),orb:[],star:[],notes:NOTES.map(()=>0),cp:0,t:0,stop:0,dead:0,win:false,deaths:0,chain:0,chT:0,best:0,lastC:-1}}
 function cloneS(s){return {...s,p:{...s.p,atk:s.p.atk&&{...s.p.atk,hit:s.p.atk.hit.slice()}},map:s.map.slice(),en:s.en.map(e=>({...e})),orb:s.orb.map(o=>({...o})),star:s.star.map(o=>({...o})),notes:s.notes.slice()}}
 const tile=(tx,ty)=>tx<0||tx>=W?1:ty>=H?0:S.map[(ty<0?0:ty)*W+tx];
@@ -166,7 +167,7 @@ function startGuard(p){p.ab=0;if(p.gb>0){fx('dud',p);return}
 function hurt(p,dir){
   if(p.inv>0||S.dead>0)return;p.hp-=p.c===2?HIT/2:HIT;p.inv=1.1;p.hurtT=.16;p.vx=dir*190;p.vy=-190;p.ground=false;p.atk=null;p.guard=false;p.parT=0;p.rip=0;S.chain=0;stop(.07);fx('hurt',p);if(p.hp<=0)die()}
 function die(){if(S.dead>0)return;S.dead=.42;S.deaths++;S.chain=0;fx('die',S.p)}
-function respawn(){const c=S.p.c;S.p=newPlayer(S.cp);S.p.c=c;S.map=buildMap();S.en=makeEn();S.orb=[];S.star=[];S.dead=0;S.stop=0;fx('spawn',S.p)}
+function respawn(){S.p=newPlayer(S.cp);S.map=buildMap();S.en=makeEn();S.orb=[];S.star=[];S.dead=0;S.stop=0;fx('spawn',S.p)}
 function parried(p,x,y){p.parT=.12;p.parCd=0;p.gp=GUARD;p.rip=RIPT;p.inv=Math.max(p.inv,.3);chain();if(!p.ground)p.vy=Math.min(p.vy,-235);stop(.1);fx('parry',x,y)}
 /* returns true when the shield took it */
 function guardHit(p,x,y,dir,cost=1){if(!p.guard||dir===p.f&&abs(x-p.x)>=4)return false; // the shield only covers the front
@@ -198,6 +199,7 @@ function step(i){ // i:{x,y,jumpHeld,actHeld,jump,act,swap}
   // one action button, three actions
   if(A&&p.ab>0&&p.starCd<=0&&p.hurtT<=0)throwStar(p,i);
   if(p.c===1&&p.ab>0&&p.hurtT<=0&&(!p.atk||p.atk.t>=SW.can))swing(p,i);
+  if(p.c===PLAIN&&p.ab>0){p.ab=0;fx('dud',p)}
   if(p.c===2){if(p.ab>0&&p.hurtT<=0)startGuard(p);else if(p.guard&&!i.actHeld&&p.gT<=0)p.guard=false}
 
   // run
@@ -325,8 +327,8 @@ function blit(F,x,y,f=1,flat,src){if(!F[2])return;c.imageSmoothingEnabled=false;
 const snap=v=>Math.round(v*K)/K;
 function rim(F,x,y,f){const a=c.globalAlpha;c.globalAlpha=a*.5;for(const [i,j] of [[1,0],[-1,0],[0,1],[0,-1]])blit(F,x+i,y+j,f,'#9fc0ff');c.globalAlpha=a} // thin moonlit edge, so dark outlines stay readable at night
 const timed=(a,s)=>{const d=a.reduce((n,f)=>n+f[6],0);let t=s*1000%d;for(const f of a)if((t-=f[6])<0)return f;return a[0]};
-const GIRL=['ninja','valkyrie','maiden']; // until a costume has its own sprite it uses the plain heroine with a ribbon in the costume colour
-const girlArt=C=>art(GIRL[C])||art('heroine');
+const GIRL=['ninja','valkyrie','maiden','heroine']; // until a costume has its own sprite it uses the plain heroine with a ribbon in the costume colour
+const girlArt=C=>art(GIRL[C])||art('heroine')||C===PLAIN&&sheet&&ART.sprites.heroine.anims; // the uniform has no vector version
 const RIB=[['#12a99a','#0b6e6c'],null,['#7f9ccb','#4b628f']],dyes=[];
 function dyed(C){if(!RIB[C]||art(GIRL[C]))return sheet;if(dyes[C])return dyes[C];const q=document.createElement('canvas');q.width=sheet.width;q.height=sheet.height;const g=q.getContext('2d');g.drawImage(sheet,0,0);
   const d=g.getImageData(0,0,q.width,q.height),n=h=>parseInt(h.slice(1),16),to=RIB[C].map(n),from=[0xe5343f,0xa3213d];
@@ -376,7 +378,7 @@ function pixLabel(s,x,y){const z=uiZ(),max=Math.min(210,560/z),L=[''];for(const 
 let pops=[];const pop=(tag,x,y)=>pops.push({tag,x,y,l:.15}); // short impact bursts
 
 /* ───────── effects & animation state (cosmetic only) ───────── */
-const COL=['#0aa396','#e2204a','#6685b3'],PALE=['#a8f5e4','#ffc2cb','#dbe8f8'],NAME=['Ninja','Valkyrie','Iron Maiden'],DO=['Throw star','Swing','Shield'],GOLD='#f0a400';
+const COL=['#0aa396','#e2204a','#6685b3','#5a6db0'],PALE=['#a8f5e4','#ffc2cb','#dbe8f8','#c3c6e2'],NAME=['Ninja','Valkyrie','Iron Maiden','School uniform'],DO=['Throw star','Swing','Shield','Transform'],GOLD='#f0a400';
 const INK='#351a33',CREAM='#fff6ec',HAIR='#5146b4',HAIR2='#7d74e0',SKIN='#ffe0cc';
 let parts=[],rings=[],arcs=[],ghosts=[],shake=0,flash=0;
 const an={ph:0,sx:1,sy:1,lean:0,sw:0,idle:0,ch:[]};
@@ -448,7 +450,7 @@ const poly=(...a)=>{c.beginPath();for(let i=0;i<a.length;i+=2)c.lineTo(a[i],a[i+
 function girl(x,y,f,o){ // o: flat colour for ghosts / white flash
   const p=S.p,C=o.c,col=COL[C],flat=o.flat,A_=girlArt(C);
   if(A_)spriteGirl(C,A_,snap(x),snap(y),f,flat);
-  if(art(GIRL[C]))return; // a costume without its own sprite still needs its sword or shield drawn below
+  if(C===PLAIN||art(GIRL[C]))return; // a costume without its own sprite still needs its sword or shield drawn below
   const P=[],A=(path,fill,stroke,w)=>P.push([path,fill,stroke,w]);
   const ln=(x0,y0,x1,y1,x2,y2)=>()=>{c.beginPath();c.moveTo(x0,y0);c.quadraticCurveTo(x1,y1,x2,y2)};
   const air=!p.ground,run=!air&&abs(p.vx)>18,s=Math.sin(an.ph*1.0),co=Math.cos(an.ph),br=run||air?0:Math.sin(an.idle*3)*.5;
@@ -626,7 +628,7 @@ function draw(al,now){
   if(S.dead>0){const q=1-S.dead/.42;c.fillStyle=INK;if(pix){const r=Math.max(0,420*(1-q*1.15)),X=Math.round((p.x-cx)/4)*4,Y=Math.round((p.y-14-cy)/4)*4;for(let y=0;y<VH;y+=4){const d=abs(y+2-Y),w=d<r?Math.round(Math.sqrt(r*r-d*d)/4)*4:0;if(w<=0)c.fillRect(0,y,VW,4);else{c.fillRect(0,y,Math.max(0,X-w),4);c.fillRect(X+w,y,Math.max(0,VW-X-w),4)}}}
     else{c.beginPath();c.rect(0,0,VW,VH);c.arc(p.x-cx,p.y-14-cy,Math.max(0,420*(1-q*1.15)),0,TAU,true);c.fill('evenodd')}}
   if(small&&started&&S.dead<=0){let h=null,d=200;for(const q of HINT)if(abs(q[0]*T-p.x)<d){d=abs(q[0]*T-p.x);h=q}if(h){c.globalAlpha=clamp((200-d)/40,0,1);pixLabel(h[2](),VW/2,VH-16);c.globalAlpha=1}} // small screens: nearest hint only, clear of the hearts and buttons
-  if(!started){const q=Math.floor(t/1.6)%3,z=pix?5:5.2,a=S.p.c;S.p.c=q;if(q!==titleC){titleC=q;titleT=t}c.save();c.fillStyle=COL[q];if(pix){c.save();c.translate(470,190);c.scale(4,4);pdisc(0,0,32,COL[q]);c.restore()}else{c.globalAlpha=.9;ell(470,190,128,128);c.fill();c.globalAlpha=1}c.translate(470,290);c.scale(z,z);tails(-p.x,-p.y);girl(0,0,p.f,{c:q,flat:t-titleT<.09?'#fff':null});c.restore();S.p.c=a}
+  if(!started){const q=[PLAIN,0,1,2][Math.floor(t/1.6)%4],z=pix?5:5.2,a=S.p.c;S.p.c=q;if(q!==titleC){titleC=q;titleT=t}c.save();c.fillStyle=COL[q];if(pix){c.save();c.translate(470,190);c.scale(4,4);pdisc(0,0,32,COL[q]);c.restore()}else{c.globalAlpha=.9;ell(470,190,128,128);c.fill();c.globalAlpha=1}c.translate(470,290);c.scale(z,z);tails(-p.x,-p.y);girl(0,0,p.f,{c:q,flat:t-titleT<.09?'#fff':null});c.restore();S.p.c=a}
   else hud(t)}
 let titleC=-1,titleT=0;
 function pixHud(t){const p=S.p,z=uiZ(),w=Math.floor(VW/z),NIGHT='#141838',T=hudText;c.save();c.scale(z,z);
@@ -634,7 +636,7 @@ function pixHud(t){const p=S.p,z=uiZ(),w=Math.floor(VW/z),NIGHT='#141838',T=hudT
   for(let j=0;j<3;j++){const on=p.c===j,x=8+j*29,y=on?24:26;blit(art('slot')[on?'on':'off'][j],x,y);
     const kn=keyName(bind['c'+j],1);if(!touch){const kw=textW(kn)+6;pbox(x+25-kw+2,y+18,kw,11,NIGHT);pbox(x+25-kw+3,y+19,kw-2,9,on?CREAM:'#a9a3c4');T(kn,x+25-kw+5,y+20,{fg:NIGHT})}}
   T(NAME[p.c],9,60,{ol:NIGHT});
-  {const kn=touch?'Act':keyName(bind.act),kw=textW(kn)+6;pbox(8,72,kw+2,13,NIGHT);pbox(9,73,kw,11,CREAM);T(kn,12,75,{fg:NIGHT});T(DO[p.c],kw+15,75,{ol:NIGHT})}
+  if(p.c===PLAIN&&touch)T('Pick a costume',9,75,{ol:NIGHT});else{const kn=touch?'Act':keyName(p.c===PLAIN?bind.cyc:bind.act),kw=textW(kn)+6;pbox(8,72,kw+2,13,NIGHT);pbox(9,73,kw,11,CREAM);T(kn,12,75,{fg:NIGHT});T(DO[p.c],kw+15,75,{ol:NIGHT})}
   T(fmt(S.t),w-10,10,{ol:NIGHT,align:'right'});{const g=`${S.notes.reduce((a,b)=>a+b,0)}/${NOTES.length}`;T(g,w-10,25,{ol:NIGHT,align:'right'});blit(art('hudGem').gem[0],w-10-textW(g)-15,22)}
   if(S.chain>1){T(`${S.chain} chain`,w-10,42,{fg:'#ffd84a',ol:NIGHT,align:'right',z:2});pbox(w-92,62,82,6,NIGHT);c.fillStyle='#ff5fae';c.fillRect(w-90,64,Math.round(78*S.chT/2.6),2)}
   c.restore()}
@@ -642,7 +644,7 @@ function hudText(s,x,y,o={}){const f=fontSheet(o.fg||CREAM,o.ol||''),z=o.z||1;c.
 function hud(t){if(art('slot'))return pixHud(t);const p=S.p,z=clamp(640/cssW,1,1.6),w=VW/z;c.save();c.scale(z,z);c.textBaseline='middle';
   for(let j=0;j<5;j++){const x=18+j*17,y=17;c.fillStyle=INK;c.beginPath();const H=(s)=>{c.beginPath();c.moveTo(x,y+6*s);c.bezierCurveTo(x-11*s,y-1*s,x-6*s,y-9*s,x,y-3.5*s);c.bezierCurveTo(x+6*s,y-9*s,x+11*s,y-1*s,x,y+6*s);c.fill()};H(1.25);c.fillStyle='#8a5a80';H(.85);const q=p.hp-j*2;if(q>0){c.save();c.beginPath();c.rect(x-10,y-12,q>1?20:10,24);c.clip();c.fillStyle=COL[1];H(.85);c.restore()}}
   for(let j=0;j<3;j++){const on=p.c===j,x=24+j*34,y=46,r=on?15:11;c.fillStyle=INK;ell(x,y,r+2.5,r+2.5);c.fill();c.fillStyle=on?COL[j]:'#fff6ecbb';ell(x,y,r,r);c.fill();c.fillStyle=on?'#fff':INK;c.font=`800 ${on?13:10}px "M PLUS Rounded 1c",sans-serif`;c.textAlign='center';c.fillText(keyName(bind['c'+j],1),x,y+.5)}
-  c.textAlign='left';c.font='13px "Mochiy Pop One",sans-serif';c.lineWidth=3.5;c.lineJoin='round';c.strokeStyle=CREAM;c.fillStyle=INK;const out=(s,x,y)=>{c.strokeText(s,x,y);c.fillText(s,x,y)};out(NAME[p.c],11,73);{const kn=touch?'Act':keyName(bind.act);c.font='800 11px "M PLUS Rounded 1c",sans-serif';const kw=c.measureText(kn).width+10;c.fillStyle=INK;rr(11,82,kw,17,5);c.fill();c.fillStyle=CREAM;c.fillText(kn,16,91);c.fillStyle=INK;out(DO[p.c],kw+17,91)}
+  c.textAlign='left';c.font='13px "Mochiy Pop One",sans-serif';c.lineWidth=3.5;c.lineJoin='round';c.strokeStyle=CREAM;c.fillStyle=INK;const out=(s,x,y)=>{c.strokeText(s,x,y);c.fillText(s,x,y)};out(NAME[p.c],11,73);{const kn=touch?'Act':keyName(p.c===PLAIN?bind.cyc:bind.act);c.font='800 11px "M PLUS Rounded 1c",sans-serif';const kw=c.measureText(kn).width+10;c.fillStyle=INK;rr(11,82,kw,17,5);c.fill();c.fillStyle=CREAM;c.fillText(kn,16,91);c.fillStyle=INK;out(DO[p.c],kw+17,91)}
   c.textAlign='right';c.font='800 12px "M PLUS Rounded 1c",sans-serif';c.fillStyle=INK;out(fmt(S.t),w-12,17);out(`Gems ${S.notes.reduce((a,b)=>a+b,0)}/${NOTES.length}`,w-12,33);
   if(S.chain>1){c.font='22px "Mochiy Pop One",sans-serif';c.fillStyle=COL[1];out(`${S.chain} chain`,w-12,58);c.fillStyle=INK;c.fillRect(w-92,72,80,5);c.fillStyle=COL[1];c.fillRect(w-91,73,78*S.chT/2.6,3)}
   c.restore()}
@@ -659,7 +661,7 @@ function press(a,dev){const s=src[a]||(src[a]=new Set);const was=s.size;s.add(de
   if(a==='left')lastX=-1;if(a==='right')lastX=1;if(a==='up')lastY=-1;if(a==='down')lastY=1;
   if(paused)return;
   if(a==='jump')E.jump=1;if(a==='act')E.act=1;
-  if(a==='cyc')E.swap=((E.swap>=0?E.swap:S.p.c)+1)%3;
+  if(a==='cyc'){const q=E.swap>=0?E.swap:S.p.c;E.swap=q===PLAIN?0:(q+1)%3}
   if(a[0]==='c'&&a[1]>=0)E.swap=+a[1]}
 function release(a,dev){const s=src[a];if(!s)return;s.delete(dev);held[a]=s.size>0}
 function clearKeys(){for(const a in src){src[a].clear();held[a]=false}E={jump:0,act:0,swap:-1}}
