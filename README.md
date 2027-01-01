@@ -21,7 +21,7 @@ A fast 2D action platformer about a magical girl who swaps between three costume
 | Valkyrie | Attack | 50% more damage | Greatsword: one slow, wide swing, 3 damage with the passive; the only thing that breaks crystal |
 | Iron Maiden | Defense | Takes half damage | Shield: hold to block from the front and to pass through energy beams; raise it within 0.16 s of impact to parry |
 
-She starts the level, and every respawn, in her **school uniform**: normal speed and damage, and no action. Any costume key, or next costume, transforms her, and she cannot swap back to the uniform. Next costume goes to Ninja first.
+She starts the level, and every respawn, in her **school uniform**, with normal speed and damage. Hold action and she stands still, raises a wand while her uniform glows white; let go and she becomes a random costume. Getting hit or pausing cancels it. A costume key still picks a costume directly, and next costume goes to Ninja first. She cannot swap back to the uniform.
 
 Health is five hearts: a normal hit costs one heart, or half a heart as Iron Maiden. Spikes and falls send her back to the checkpoint in any costume.
 
@@ -80,6 +80,7 @@ Levels are data in `LEVELS` in `index.html`; the comment above it explains the f
 - **Costumes:** Ninja has a teal tunic, mask, headband and long red scarf. Valkyrie has gold armour, a crimson skirt, wings and a greatsword. Iron Maiden has full steel plate, a plumed knight's helmet and a shield.
 - **World:** grassy earth and wooden ledges in front of a dark city at night. Checkpoints are street lamps, pickups are gems, and the goal is a glowing archway. The background stays dark and quiet, because bright lights were too distracting.
 - **Enemies:** the Crow was the Bell and the Turret was the Horn in earlier versions. The code still uses the old names.
+- **Swapping:** her clothes glow solid white for a moment, then show the new costume. Her face, hair and weapons do not change colour.
 - **Sound:** each costume has its own music layer, which changes on swap. In the school uniform only the base music plays.
 
 Each costume keeps its colour: teal, crimson and steel blue.
@@ -92,7 +93,7 @@ Sprites are Aseprite files in `art/src`. Edit one, run `npm run art`, and the ga
 
 - **Checked for Chapter 1:** a scripted run finishes all ten levels in the real rules, enemies and boss included, without being hit. The prototype plays exactly as before. Nobody has played the levels by hand yet, so difficulty and pacing are untested.
 - **Art still to do:** the Mute, spikes, crystal and gate are early art. The train carriages are drawn in code, not in Aseprite. The title, menu buttons and the page below the game are still normal web page text.
-- **Checked since the art update:** each costume move, enemy and effect in the running game, and the win screen. The rules code is the same as before.
+- **Checked since the art update:** each costume move, enemy and effect in the running game, the school uniform and wand, and the win screen. The only rule added since then is the school uniform.
 - **Checked with scripted runs before the art update:** a full start-to-finish run, costume rules, gaps, climbs, the crow pit, beams, the boss, and the parry against mashing and constant blocking.
 - **Not checked yet:** a full start-to-finish playthrough by a person, how the new parry feels, and gamepad and touch controls.
 - **Removed in the redesign:** dash, double jump, three-hit combo and downward bounce.

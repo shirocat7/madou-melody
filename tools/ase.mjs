@@ -25,7 +25,7 @@ export function readAse(buf){
     frames.push({dur,cels});at=end}
   // a layer inside a hidden group is hidden too
   const on=[],stack=[];layers.forEach((l,i)=>{stack.length=l.level;const v=l.visible&&!l.reference&&stack.every(Boolean);stack[l.level]=v;on[i]=v&&l.kind===0});
-  const out=frames.map(fr=>{const img=new Uint8ClampedArray(w*h*4);
+  const out=frames.map(fr=>{const img=new Uint8ClampedArray(w*h*4),top=new Int16Array(w*h).fill(-1); // top: which layer shows at each pixel
     const cs=fr.cels.map(c=>c.link==null?c:{...frames[c.link].cels.find(q=>q.layer===c.layer),z:c.z}).sort((a,b)=>(a.layer+a.z)-(b.layer+b.z)||a.z-b.z);
     for(const c of cs){if(!on[c.layer])continue;
       for(let y=0;y<c.h;y++)for(let x=0;x<c.w;x++){const X=c.x+x,Y=c.y+y;if(X<0||Y<0||X>=w||Y>=h)continue;
@@ -33,8 +33,8 @@ export function readAse(buf){
         if(bpp===4)[r,g,b,a]=c.px.subarray(i,i+4);else if(bpp===2){r=g=b=c.px[i];a=c.px[i+1]}else{if(c.px[i]===trans)continue;[r,g,b,a]=pal[c.px[i]]||[0,0,0,0]}
         a=a*c.op*layers[c.layer].opacity/65025;if(a<=0)continue;
         const o=(Y*w+X)*4,s=a/255,t=img[o+3]/255,z=s+t*(1-s);
-        [r,g,b].forEach((v,j)=>img[o+j]=(v*s+img[o+j]*t*(1-s))/z);img[o+3]=z*255}}
-    return {dur:fr.dur,img}});
+        [r,g,b].forEach((v,j)=>img[o+j]=(v*s+img[o+j]*t*(1-s))/z);img[o+3]=z*255;top[Y*w+X]=c.layer}}
+    return {dur:fr.dur,img,top}});
   return {w,h,layers,tags,frames:out,warn:[...warn]}}
 
 /** frames: [{dur, layers:{name:RGBA buffer}}] */
