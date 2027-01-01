@@ -1,0 +1,12 @@
+{
+  "name": "madou-melody",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "art": "node tools/build.mjs",
+    "art:check": "node tools/build.mjs --check",
+    "art:watch": "node tools/build.mjs --watch",
+    "art:draw": "node tools/draw/ninja.mjs && node tools/draw/mute.mjs && node tools/draw/tiles.mjs"
+  },
+  "engines": { "node": ">=22.2" }
+}
