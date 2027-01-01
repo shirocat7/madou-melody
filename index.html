@@ -182,7 +182,7 @@ const LEVELS=[
   hint:[[6,12.5,'Everything you have learned'],[108,11.5,'Armoured: parry its swing, then hit it with the greatsword']],
   beams:[[80,0,22],[114,0,17,{on:1.5,off:2.5,ph:0}],[128,0,17,{on:1.5,off:2.5,ph:2}]],
   boss:{from:103,exit:[140,0,17],shut:[101,14,17]}},
- // Act 1: The Bait. arena: open space kept for a boss that does not exist yet
+ // Act 1: The Bait. No hints after the tutorial: players work things out themselves. arena: open space kept for a boss that does not exist yet
  {id:'after-hours',name:'After Hours',ch:1,w:196,h:42,
  ops:[
   [0,36,11,41],[0,0,0,35],                                     // school yard
@@ -201,7 +201,7 @@ const LEVELS=[
   ['snatch',104.5,9],['snatch',109,9],['snatch',113,9],['horn',118,15],
   ['snatch',154.5,7],['snatch',162,7],['mute',165,13],['snatch',168,7],['snatch',175.5,7]],
  gems:[[24.5,35],[28.5,26.6],[58,31.2],[88.7,26.3],[78.8,23.3],[111,10.2],[132.8,15.8],[165,8.2]],
- hint:[[18,28.5,'They drop when you come near'],[45,32.2,'Stop short and it lands in front of you'],[57,28.5,'{c0}: Ninja can run straight through'],[76,32,'Do not rest under them'],[149,9.5,'Make it drop first, then smash as Valkyrie']],
+ hint:[],
  npc:[{at:[39,36],to:43,see:15,wait:.3,lines:[['Melody','Xiao Xiao? Wait!']]},
   {at:[102,15],to:107,see:12,wait:.1},
   {at:[178,13],to:183,see:17,wait:.3,lines:[['Xiao Xiao','Keep up, Melody. I have so little time.']]}],
@@ -227,7 +227,7 @@ const LEVELS=[
    {at:[71.5,13],to:75,see:16,wait:.2,lines:[['Xiao Xiao','This way. Stay close to me.']]},
    {at:[118,13],to:122,see:17,wait:1,lines:[['Melody','Xiao Xiao! You look pale. Stop for a moment.'],['Xiao Xiao','I cannot. Every bridge costs me blood.'],['Xiao Xiao','I have two left in me, if we hurry.']]}],
   chat:{0:[['Melody','Red light on the rooftops. That must be her.']]},
-  hint:[[9,6,'A blood bridge fades behind you. Keep moving'],[35,6,'{c0}: Ninja outruns it. If you fall, climb the ledges'],[74,6,'Clear the crow with a star, then {c1} to smash the crystal'],[119,6,'Jump as Ninja, then {c2} and shield through the beam']]},
+  hint:[]},
  {id:'unread',name:'Unread',ch:1,w:234,h:24,
  ops:[[0,18,11,23],[0,0,0,17],[12,18,79,23,8],[80,20,84,20,3],[80,21,84,23,8],[85,17,88,23,8],[89,20,93,20,3],[89,21,93,23,8],[94,18,233,23,8],
   [12,0,47,9,8],[12,10,13,13,8],[39,15,42,15,2],[45,10,47,14,8],[45,15,46,17,4],
@@ -248,7 +248,7 @@ const LEVELS=[
   3:[['Group chat','Nobody is answering now. Is anyone there?'],['Group chat','Lock the doors. Stay together.']],
   4:[['Group chat','Something is inside. It is slow, but it will not stop.'],['Group chat','We need help. Anyone, please.']],
   5:[['Group chat','Melody, I know you muted us. It is all right.'],['Group chat','But if you see this, please come.']]},
- hint:[[18.3,11.3,'A Warden. Its shield stops everything from the front'],[29.3,11.3,'Iron Maiden ({c2}): parry its shove, then swing as Valkyrie ({c1})'],[40.4,11,'Or jump over it and hit its back. It turns slowly'],[56,8.4,'The gates shut until the room is clear. Drop in behind it'],[107,10,'A parried shot staggers a Warden from far away'],[176,13.6,'Let the Snatcher drop, then hit it']]},
+ hint:[]},
  // the first test level: kept for trying mechanics, not in the menu. Open it with #prototype at the end of the address
  {id:'prototype',name:'Prototype',hidden:true,w:238,h:24,
   ops:[[0,18,21,23],[13,16,17,17],[22,22,25,22,3],[22,23,25,23],[26,18,38,23],[33,15,38,17],[39,22,46,22,3],[39,23,46,23],[47,15,79,23],[63,0,64,11],[69,6,79,14],[80,18,101,23],[88,15,92,15,2],[96,0,98,13],[96,14,98,17,4],[102,22,116,22,3],[102,23,116,23],[105,16,107,16,2],[111,16,113,16,2],[117,18,148,23],[122,15,125,15,2],[134,0,145,13],[149,22,155,22,3],[149,23,155,23],[156,18,167,23],[168,22,183,22,3],[168,23,183,23],[172,16,176,16,2],[184,18,237,23],[188,0,189,13],[194,9,201,17],[194,0,196,4],[194,5,195,8,4],[223,0,223,17,5],[0,0,0,17],[237,0,237,17]],

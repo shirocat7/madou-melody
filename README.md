@@ -79,7 +79,7 @@ Down plus jump drops through thin platforms. Keys can be remapped, and touch con
 | 2. Red Thread | Rooftops: Xiao Xiao's blood bridges, which fade behind Melody, with slower low routes |
 | 3. Unread | The group's empty hideout: Wardens, and the chat messages Melody muted. Ends in an empty arena kept for the Collector |
 
-Xiao Xiao appears as a dark red silhouette ahead of Melody. Captions never stop play.
+Xiao Xiao appears as a dark red silhouette ahead of Melody. Captions never stop play. There are no gameplay tips after the tutorial, so players work things out themselves.
 
 Every level is open from the start, from **Levels** on the title and pause screens. The game keeps the best time and most gems for each level, and tracks the longest hit chain and falls in each run.
 
