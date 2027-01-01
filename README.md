@@ -21,7 +21,7 @@ A fast 2D action platformer about a magical girl who swaps between three costume
 | Valkyrie | Attack | 50% more damage | Greatsword: one slow, wide swing, 3 damage with the passive; the only thing that breaks crystal |
 | Iron Maiden | Defense | Takes half damage | Shield: hold to block from the front and to pass through energy beams; raise it within 0.16 s of impact to parry |
 
-She starts the level, and every respawn, in her **school uniform**: normal speed and damage, and no action. Any costume key, or next costume, transforms her, and she cannot swap back to the uniform. Next costume goes to Ninja first.
+She starts the level, and every respawn, in her **school uniform**, with normal speed and damage. Hold action and she stands still, raises a wand while her uniform glows white; let go and she becomes a random costume. Getting hit or pausing cancels it. A costume key still picks a costume directly, and next costume goes to Ninja first. She cannot swap back to the uniform.
 
 Health is five hearts: a normal hit costs one heart, or half a heart as Iron Maiden. Spikes and falls send her back to the checkpoint in any costume.
 
@@ -74,6 +74,7 @@ There are 31 gems to collect. The game tracks time, longest hit chain and falls.
 - **Costumes:** Ninja has a teal tunic, mask, headband and long red scarf. Valkyrie has gold armour, a crimson skirt, wings and a greatsword. Iron Maiden has full steel plate, a plumed knight's helmet and a shield.
 - **World:** grassy earth and wooden ledges in front of a dark city at night. Checkpoints are street lamps, pickups are gems, and the goal is a glowing archway. The background stays dark and quiet, because bright lights were too distracting.
 - **Enemies:** the Crow was the Bell and the Turret was the Horn in earlier versions. The code still uses the old names.
+- **Swapping:** her clothes glow solid white for a moment, then show the new costume. Her face, hair and weapons do not change colour.
 - **Sound:** each costume has its own music layer, which changes on swap. In the school uniform only the base music plays.
 
 Each costume keeps its colour: teal, crimson and steel blue.
