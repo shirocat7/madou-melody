@@ -74,6 +74,7 @@ There are 31 gems to collect. The game tracks time, longest hit chain and falls.
 - **Costumes:** Ninja has a teal tunic, mask, headband and long red scarf. Valkyrie has gold armour, a crimson skirt, wings and a greatsword. Iron Maiden has full steel plate, a plumed knight's helmet and a shield.
 - **World:** grassy earth and wooden ledges in front of a dark city at night. Checkpoints are street lamps, pickups are gems, and the goal is a glowing archway. The background stays dark and quiet, because bright lights were too distracting.
 - **Enemies:** the Crow was the Bell and the Turret was the Horn in earlier versions. The code still uses the old names.
+- **Swapping:** her clothes glow solid white for a moment, then show the new costume. Her face, hair and weapons do not change colour.
 - **Sound:** each costume has its own music layer, which changes on swap. In the school uniform only the base music plays.
 
 Each costume keeps its colour: teal, crimson and steel blue.

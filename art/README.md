@@ -27,11 +27,15 @@ Needs [Node.js](https://nodejs.org) 22.2 or newer. There is nothing to install w
 - `ninja`, `valkyrie` and `maiden` share the group `girl`, the same basic tags and the same poses, so a mid-animation swap lines up.
 - `shield` has the same tags and frame counts as `maiden` and is drawn on top of her. The game recolours it gold for a parry and grey when it can only block, and hides it while broken. Change a frame count in one and change it in the other.
 
+## White glow on her clothes
+
+Her clothes glow white when she swaps costume or holds the wand. The build works out which pixels are clothes: everything except the layers in `skipLayers` (outline, braid, sword, wand) and the skin, hair and eye colours in `notCloth` in `spec.json`. Keep those layer names when you edit a costume.
+
 ## Costume moves
 
 | Tag | Used for |
 |---|---|
-| `wand`, `wandAir` | School uniform: wand held up. The game turns the uniform's own colours solid white and adds a glow |
+| `wand`, `wandAir` | School uniform: wand held up. Her clothes glow white while it is held |
 | `throw`, `throwAir`, `slide` | Ninja: star throw, wall slide |
 | `swing`, `swingAir` | Valkyrie: frames follow the swing's own timer, so their lengths should still add up to 0.5 s. It can hit from 0.10 to 0.23 s |
 | `guard`, `guardRun`, `guardAir`, `parry`, `break` | Iron Maiden: shield up, parry, shield breaking |
