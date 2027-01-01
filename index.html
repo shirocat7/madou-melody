@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Madou Melody</title>
-<meta name="claude:search" content="Madou Melody, a playable fast 2D action platformer about a magical girl who swaps costumes mid-jump and mid-combo. Chapter 1 has ten levels, chosen from a level list. Three costumes: Ninja for speed, Valkyrie for attack, Iron Maiden for defense. Keyboard, gamepad and touch controls, remappable keys and a live tuning panel for movement feel. Pixel art, set in a dark city at night.">
+<meta name="claude:search" content="Madou Melody, a playable fast 2D action platformer about a magical girl who swaps costumes mid-jump and mid-combo. A tutorial has ten levels, chosen from a level list. Three costumes: Ninja for speed, Valkyrie for attack, Iron Maiden for defense. Keyboard, gamepad and touch controls, remappable keys and a live tuning panel for movement feel. Pixel art, set in a dark city at night.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&family=Mochiy+Pop+One&display=swap">
 <style>
@@ -44,7 +44,7 @@ h1,h2,h3{font-family:"Mochiy Pop One","M PLUS Rounded 1c",sans-serif;font-weight
 <div id="wrap"><div id="stage">
 <canvas id="cv" tabindex="0" aria-label="Madou Melody game screen"></canvas>
 <div id="ov"><h1 id="ovt">Madou Melody</h1><p id="ovp">One button swaps costume, another acts. Your speed carries through every swap.</p><div class="r"><button class="go" id="play">Play</button><button id="again" hidden>Restart level</button><button id="bLv">Levels</button></div></div>
-<div id="lv" role="dialog" aria-labelledby="lvt" hidden><div class="top"><h2 id="lvt">Chapter 1</h2><button id="lvx">Back</button></div><div id="lvs"></div></div>
+<div id="lv" role="dialog" aria-labelledby="lvt" hidden><div class="top"><h2 id="lvt">Tutorial</h2><button id="lvx">Back</button></div><div id="lvs"></div></div>
 </div><div id="pad"><div id="padL"></div><div id="padR"></div></div></div>
 <div id="bar"><button id="bPause">Play</button><button id="bCp">Retry checkpoint</button><button id="bSnd">Sound: on</button><button id="bArt">Pixel art: on</button><button id="bFs">Full screen</button><span id="padinfo">Gamepad: press a button to connect</span></div>
 
@@ -186,7 +186,7 @@ const LEVELS=[
   gems:[[8,17],[9.5,17],[11,17],[22.5,15.4],[24,14.6],[25.5,15.4],[31,15.6],[33.5,13.2],[36.5,13.6],[41,12.2],[43,11.6],[45,12.2],[66,13],[68,10.5],[66,8],[68,5.5],[74,5],[90,13],[97.5,15.5],[106.5,13.8],[112.5,13.8],[123.5,13],[139.5,16],[150.6,15.2],[154.6,15.2],[174.5,14],[178.7,13.6],[191,13],[193,10.5],[198,8],[227,16.5]],
   beams:[[137.5,14,17],[141.5,14,17],[152.5,0,22],[180.5,0,22]],boss:{from:203,exit:[223,0,17]},
   hint:[[5,13,'{left} {right} to move, {jump} to jump'],[12,9.3,'Hold {act}, then let go to transform'],[19,12.5,'Hold jump to go higher'],[35,10.4,'{c0}: Ninja runs faster. Take the long gap at full speed'],[58,9.5,'Ninja: hold toward a wall, then {jump}'],[84,12.3,'{c1}: Valkyrie. {act} swings the greatsword'],[95,10.6,'Only the greatsword breaks crystal'],[103,11.4,'Ninja: {act} throws a star. Clear the crows first'],[122,11.6,'{c2}: Iron Maiden. Raise the shield with {act} as the shot lands to parry'],[133,11.2,'Iron Maiden: hold {act} to walk through the beams'],[148,10.3,'Jump as Ninja, then swap and shield through the beam'],[165,11,'Hit the crow with a star, then the same trick again'],[186,11.5,'Climb as Ninja, swing at the crystal as Valkyrie'],[207,11.5,'Armoured: parry its swing, then hit it with the greatsword']]}];
-const CHAPTER={name:'Chapter 1',levels:LEVELS.filter(l=>!l.hidden)};
+const CHAPTER={name:'Tutorial',levels:LEVELS.filter(l=>!l.hidden)};
 let LV=CHAPTER.levels[0],W,H,CP,GOAL,BEAMS,NOTES,HINT;
 function buildMap(){const m=new Uint8Array(W*H);for(const [x0,y0,x1,y1,t=1] of LV.ops)for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)m[y*W+x]=t;return m}
 const inRoom=x=>(LV.rooms||[]).findIndex(([a,b])=>x>a*T&&x<(b+1)*T);
@@ -810,7 +810,7 @@ function levelsUI(v){$('lv').hidden=!v;if(!v)return;$('lvt').textContent=CHAPTER
 $('lvs').onclick=e=>{const b=e.target.closest('button');if(b)play(CHAPTER.levels[b.dataset.n])};
 $('bLv').onclick=()=>levelsUI(true);$('lvx').onclick=()=>{levelsUI(false);$('play').focus({preventScroll:true})};
 function showWin(){if(!S.win)return;const g=S.notes.reduce((a,c)=>a+c,0),b=done[LV.id],nb=!b||S.t<b.t,n=nextLevel();done[LV.id]={t:nb?S.t:b.t,g:Math.max(g,b?.g||0)};save('mm-levels',done);if(n&&!LV.hidden)save('mm-last',{id:n.id});
-  setPause(true);$('ovt').textContent=n||LV.hidden?'Level clear':'Chapter clear';$('ovp').textContent=`${LV.name}. Time ${fmt(S.t)}${nb?', your best yet':`, best ${fmt(b.t)}`}. Longest chain ${S.best}, gems ${g} of ${NOTES.length}, falls ${S.deaths}.`;$('play').textContent=n&&!LV.hidden?'Next level':'Levels';$('again').textContent='Play again'}
+  setPause(true);$('ovt').textContent=n||LV.hidden?'Level clear':'Tutorial clear';$('ovp').textContent=`${LV.name}. Time ${fmt(S.t)}${nb?', your best yet':`, best ${fmt(b.t)}`}. Longest chain ${S.best}, gems ${g} of ${NOTES.length}, falls ${S.deaths}.`;$('play').textContent=n&&!LV.hidden?'Next level':'Levels';$('again').textContent='Play again'}
 const go=()=>{if(!S.win)return setPause(false);const n=nextLevel();n&&!LV.hidden?play(n):levelsUI(true)};
 $('play').onclick=go;$('again').onclick=restart;
 $('bPause').onclick=()=>{levelsUI(false);S.win?go():setPause(!paused);$('bPause').blur()};$('bCp').onclick=()=>{retry();$('bCp').blur()};
