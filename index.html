@@ -65,7 +65,7 @@ input[type=range]{accent-color:var(--fo);width:100%;height:32px}
 <main>
 <section class="cos" id="c0"><h2>Ninja</h2><p>Speed</p><dl><div><dt>Passive</dt><dd>Runs faster, and can slide down walls and jump off them</dd></div><div><dt>Action: ninja star</dt><dd>Throws a star straight ahead, on the ground or in the air</dd></div></dl></section>
 <section class="cos" id="c1"><h2>Valkyrie</h2><p>Attack</p><dl><div><dt>Passive</dt><dd>Everything that hits while you wear it does 50% more damage, including stars already in flight</dd></div><div><dt>Action: greatsword</dt><dd>One slow, wide, heavy swing. The only thing that breaks crystal</dd></div></dl></section>
-<section class="cos" id="c2"><h2>Iron Maiden</h2><p>Defense</p><dl><div><dt>Passive</dt><dd>Takes half damage</dd></div><div><dt>Action: shield</dt><dd>Hold to block, and to pass through noise beams. Raise it just before impact to parry: shots fly back and enemies stagger</dd></div></dl></section>
+<section class="cos" id="c2"><h2>Iron Maiden</h2><p>Defense</p><dl><div><dt>Passive</dt><dd>Takes half damage</dd></div><div><dt>Action: shield</dt><dd>Hold to block from the front and pass through noise beams. Three blocks break it for a moment, and heavy hits count double. Raise it just before impact to parry: shots fly back, enemies stagger, the shield refills, and your next hit in another costume does double damage</dd></div></dl></section>
 </main>
 <div id="low">
 <section><h2>Controls</h2><p>Costume keys only swap. The action key does what the current costume does: throw, swing or shield. Pick a layout, or select any key below and press a new one. Gamepad: A jump, X action, B next costume, LB / Y / RB for Ninja / Valkyrie / Iron Maiden.</p>
@@ -84,9 +84,9 @@ const toward=(v,t,d)=>v<t?Math.min(v+d,t):Math.max(v-d,t);
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 /* ───────── movement values (live-tunable) ───────── */
-const FD={run:172,jumpH:66,apexT:.335,coyote:.09,buffer:.13,hang:.5,fast:1.35,parry:.16,hitstop:1};
+const FD={run:172,jumpH:66,apexT:.335,coyote:.09,buffer:.13,hang:.5,fast:1.35,parry:.16,parRec:.32,rip:2,hitstop:1};
 const F=load('mm-feel',FD);delete F.dash;
-const MAXHP=10,HIT=2,STAR=1,SWORD=2,REFLECT=4,ATKUP=1.5,STARCD=.24; // health is in half hearts
+const MAXHP=10,HIT=2,STAR=1,SWORD=2,REFLECT=4,ATKUP=1.5,STARCD=.24,GUARD=3,GBREAK=2.2,RIPT=1.6,STAGGER=1.5; // health is in half hearts
 const grav=()=>2*F.jumpH/F.apexT**2, jumpV=()=>2*F.jumpH/F.apexT;
 
 /* ───────── level ───────── */
@@ -119,7 +119,7 @@ const NOTES=[];{const n=(x,y)=>NOTES.push({x:x*T,y:y*T});
 /* ───────── simulation (no drawing in here) ───────── */
 let S,quiet=false;
 const fx=(n,...a)=>{if(!quiet)FX[n]?.(...a)};
-function newPlayer(cp){const [cx,cy]=CP[cp];return {x:cx*T,y:cy*T,ox:cx*T,oy:cy*T,vx:0,vy:0,f:1,c:0,ground:true,coy:0,jb:0,ab:0,jumping:false,starCd:0,throwT:0,wallT:0,wallD:0,slide:false,lock:0,atk:null,guard:false,gT:0,parT:0,parCd:0,hp:MAXHP,inv:0,hurtT:0,drop:0,inBeam:-1}}
+function newPlayer(cp){const [cx,cy]=CP[cp];return {x:cx*T,y:cy*T,ox:cx*T,oy:cy*T,vx:0,vy:0,f:1,c:0,ground:true,coy:0,jb:0,ab:0,jumping:false,starCd:0,throwT:0,wallT:0,wallD:0,slide:false,lock:0,atk:null,guard:false,gT:0,parT:0,parCd:0,gp:GUARD,gb:0,gr:0,rip:0,hp:MAXHP,inv:0,hurtT:0,drop:0,inBeam:-1}}
 function newRun(){S={p:newPlayer(0),map:buildMap(),en:makeEn(),orb:[],star:[],notes:NOTES.map(()=>0),cp:0,t:0,stop:0,dead:0,win:false,deaths:0,chain:0,chT:0,best:0,lastC:-1}}
 function cloneS(s){return {...s,p:{...s.p,atk:s.p.atk&&{...s.p.atk,hit:s.p.atk.hit.slice()}},map:s.map.slice(),en:s.en.map(e=>({...e})),orb:s.orb.map(o=>({...o})),star:s.star.map(o=>({...o})),notes:s.notes.slice()}}
 const tile=(tx,ty)=>tx<0||tx>=W?1:ty>=H?0:S.map[(ty<0?0:ty)*W+tx];
@@ -159,18 +159,26 @@ function throwStar(p,i){
 function setCostume(p,c){
   if(c===p.c)return;p.c=c;p.atk=null;p.guard=false;p.gT=0;p.parT=0;p.ab=0;p.slide=false;p.wallT=0;
   S.lastSwap=S.t;fx('swap',p,c)}
-function startGuard(p){p.guard=true;p.gT=.2;p.ab=0;if(p.parCd<=0){p.parT=F.parry;p.parCd=F.parry+.18}fx('guard',p)}
+/* Parry rules: a fresh raise opens the window. Raising again before recovery ends only blocks, and restarts the recovery,
+   so mashing never parries. Blocks spend guard; a parry refills it, ends the recovery and primes one stronger hit. */
+function startGuard(p){p.ab=0;if(p.gb>0){fx('dud',p);return}
+  p.guard=true;p.gT=.2;const fresh=p.parCd<=0;if(fresh){p.parT=F.parry;p.parCd=F.parry+F.parRec}else if(p.parT<=0)p.parCd=F.parRec;fx('guard',p,fresh)}
 function hurt(p,dir){
-  if(p.inv>0||S.dead>0)return;p.hp-=p.c===2?HIT/2:HIT;p.inv=1.1;p.hurtT=.16;p.vx=dir*190;p.vy=-190;p.ground=false;p.atk=null;S.chain=0;stop(.07);fx('hurt',p);if(p.hp<=0)die()}
+  if(p.inv>0||S.dead>0)return;p.hp-=p.c===2?HIT/2:HIT;p.inv=1.1;p.hurtT=.16;p.vx=dir*190;p.vy=-190;p.ground=false;p.atk=null;p.guard=false;p.parT=0;p.rip=0;S.chain=0;stop(.07);fx('hurt',p);if(p.hp<=0)die()}
 function die(){if(S.dead>0)return;S.dead=.42;S.deaths++;S.chain=0;fx('die',S.p)}
 function respawn(){const c=S.p.c;S.p=newPlayer(S.cp);S.p.c=c;S.map=buildMap();S.en=makeEn();S.orb=[];S.star=[];S.dead=0;S.stop=0;fx('spawn',S.p)}
-function parried(p,x,y){p.parT=.12;p.parCd=0;p.inv=Math.max(p.inv,.3);chain();if(!p.ground)p.vy=Math.min(p.vy,-235);stop(.08);fx('parry',x,y)}
+function parried(p,x,y){p.parT=.12;p.parCd=0;p.gp=GUARD;p.rip=RIPT;p.inv=Math.max(p.inv,.3);chain();if(!p.ground)p.vy=Math.min(p.vy,-235);stop(.1);fx('parry',x,y)}
 /* returns true when the shield took it */
-function guardHit(p,x,y,dir){if(!p.guard)return false;if(p.parT>0){parried(p,x,y);return 2}if(p.inv<=0){p.vx=dir*120;p.inv=.25;fx('block',x,y)}return 1}
+function guardHit(p,x,y,dir,cost=1){if(!p.guard||dir===p.f&&abs(x-p.x)>=4)return false; // the shield only covers the front
+  if(p.parT>0){parried(p,x,y);return 2}
+  if(p.inv<=0){p.vx=dir*(90+50*cost);p.inv=.25;p.gp-=cost;p.gr=.9;fx('block',x,y);
+    if(p.gp<=0){p.gp=0;p.gb=GBREAK;p.guard=false;p.inv=.5;fx('gbreak',p)}}
+  return 1}
+const open=p=>p.inv<=0||p.guard&&p.parT>0; // a parry still works during the blink after a hit
 function damage(e,n,dir,kb){
   e.hurt=.12;e.hp-=n*power();if(e.k=='mute'){e.vx=dir*kb;e.stun=Math.max(e.stun,kb>60?.35:.12)}
   if(e.hp<=0){e.dead=e.k=='bell'?6:1e9;fx('kill',e);if(e.k=='brute'){for(let y=0;y<18;y++)S.map[y*W+223]=0;fx('open')}}}
-function strike(e,n,dir,kb,x,y,heavy){const armor=e.k=='brute'&&e.stun<=0;fx(armor?'clank':'hit',x,y,heavy);if(armor)e.hurt=.06;else damage(e,n,dir,kb)}
+function strike(e,n,dir,kb,x,y,heavy){const armor=e.k=='brute'&&e.stun<=0;fx(armor?'clank':'hit',x,y,heavy);if(armor)e.hurt=.06;else{if(S.p.rip>0){n*=F.rip;S.p.rip=0;fx('riposte',x,y)}damage(e,n,dir,kb)}}
 function breakC(tx,ty){if(tile(tx,ty)!==4||ty<0)return;S.map[ty*W+tx]=0;fx('shard',tx*T+10,ty*T+10);breakC(tx+1,ty);breakC(tx-1,ty);breakC(tx,ty+1);breakC(tx,ty-1)}
 const over=(a,b,c,d,e,g,h,i)=>a<g&&c>e&&b<i&&d>h;
 
@@ -183,7 +191,8 @@ function step(i){ // i:{x,y,jumpHeld,actHeld,jump,act,swap}
   if(S.dead>0){S.dead-=dt;if(S.dead<=0)respawn();return}
   if(S.stop>0){S.stop-=dt;for(const e of S.en){e.ox=e.x;e.oy=e.y}for(const o of [...S.orb,...S.star]){o.ox=o.x;o.oy=o.y}return}
   S.t+=dt;if(S.chT>0&&(S.chT-=dt)<=0)S.chain=0;
-  for(const k of ['coy','jb','ab','starCd','throwT','wallT','lock','gT','parT','parCd','inv','hurtT','drop'])if(p[k]>0)p[k]-=dt;
+  for(const k of ['coy','jb','ab','starCd','throwT','wallT','lock','gT','parT','parCd','inv','hurtT','drop','rip'])if(p[k]>0)p[k]-=dt;
+  if(p.gb>0){if((p.gb-=dt)<=0){p.gp=GUARD;fx('gback',p)}}else if(!p.guard&&p.gp<GUARD&&(p.gr-=dt)<=0){p.gp++;p.gr=.6}
   const A=p.c===0,ix=p.hurtT>0?0:i.x,g=grav();
 
   // one action button, three actions
@@ -194,7 +203,7 @@ function step(i){ // i:{x,y,jumpHeld,actHeld,jump,act,swap}
   // run
   if(ix&&!p.atk&&p.lock<=0)p.f=ix;
   {
-    let max=F.run*(A?F.fast:1);if(p.ground&&p.guard)max*=.5;if(p.ground&&p.atk)max*=.55;
+    let max=F.run*(A?F.fast:1);if(p.guard)max*=.5;if(p.ground&&p.atk)max*=.55;
     const t=ix*max,ov=abs(p.vx)>max+1&&ix===sgn(p.vx);let a;
     if(p.ground)a=ov?1000:!ix?2300:ix!==sgn(p.vx)&&p.vx?3400:2000;
     else a=ov?110:!ix?620:ix!==sgn(p.vx)&&p.vx?2300:1700;
@@ -265,24 +274,24 @@ function stepEnemies(p,dt){
       if(e.stun>0)e.vx=toward(e.vx,0,500*dt);else{if(abs(e.vx)<30)e.vx=34*e.d;e.d=sgn(e.vx)}
       const nx=e.x+e.vx*dt,fx0=nx+sgn(e.vx)*w/2,tx=Math.floor(fx0/T),ty=Math.floor((e.y+2)/T);
       if(isS(tile(tx,ty-1))||!isS(tile(tx,ty))||(e.stun<=0&&abs(nx-e.hx)>70&&sgn(nx-e.hx)===sgn(e.vx))){e.vx=-e.vx;e.d=sgn(e.vx)}else e.x=nx;
-      if(e.stun<=0&&p.inv<=0&&pbox(e.x-w/2+2,e.x+w/2-2,e.y-h+3,e.y)){const r=guardHit(p,(p.x+e.x)/2,p.y-14,-sgn(e.x-p.x)||-1);if(r===2){e.stun=1.3;e.vx=-dir*120}else if(!r)hurt(p,dir)}
+      if(e.stun<=0&&open(p)&&pbox(e.x-w/2+2,e.x+w/2-2,e.y-h+3,e.y)){const r=guardHit(p,(p.x+e.x)/2,p.y-14,-sgn(e.x-p.x)||-1);if(r===2){e.stun=1.3;e.vx=-dir*120}else if(!r)hurt(p,dir)}
     }else if(e.k=='bell'){
       e.y=e.hy+Math.sin(e.t*2.2)*12;
-      if(p.inv<=0&&pbox(e.x-w/2+3,e.x+w/2-3,e.y-h+3,e.y-2)){const r=guardHit(p,(p.x+e.x)/2,p.y-14,dir);if(r===2)damage(e,1,-dir,0);else if(!r)hurt(p,dir)}
+      if(open(p)&&pbox(e.x-w/2+3,e.x+w/2-3,e.y-h+3,e.y-2)){const r=guardHit(p,(p.x+e.x)/2,p.y-14,dir);if(r===2)damage(e,1,-dir,0);else if(!r)hurt(p,dir)}
     }else if(e.k=='horn'){
       const near=abs(p.x-e.x)<320&&abs(p.y-e.y)<110;e.d=dir;
-      if(!near)e.st=0;else{e.st+=dt;if(e.st>1.55){e.st=0;S.orb.push({x:e.x+dir*18,y:e.y-17,ox:e.x+dir*18,oy:e.y-17,vx:dir*175,t:0,r:0,dead:0});fx('shoot',e.x+dir*18,e.y-17)}}
-      if(p.inv<=0&&pbox(e.x-w/2+3,e.x+w/2-3,e.y-h+4,e.y)){const r=guardHit(p,p.x,p.y-14,dir);if(!r)hurt(p,dir)}
+      if(!near||e.stun>0)e.st=0;else{e.st+=dt;if(e.st>1.55){e.st=0;S.orb.push({x:e.x+dir*18,y:e.y-17,ox:e.x+dir*18,oy:e.y-17,vx:dir*175,t:0,r:0,dead:0});fx('shoot',e.x+dir*18,e.y-17)}}
+      if(e.stun<=0&&open(p)&&pbox(e.x-w/2+3,e.x+w/2-3,e.y-h+4,e.y)){const r=guardHit(p,(p.x+e.x)/2,p.y-14,dir);if(r===2)e.stun=1.3;else if(!r)hurt(p,dir)}
     }else if(e.k=='brute'){
       if(e.stun>0){e.st=0;e.t=0}
       else if(e.st===0){e.d=dir;const dx=abs(p.x-e.x);if(dx<420&&p.y>e.y-140&&p.x>203*T){if(dx>44)e.x+=dir*52*dt;else if(e.t>.5){e.st=1;e.t=0;fx('wind',e.x,e.y)}}}
       else if(e.st===1){if(e.t>.55){e.st=2;e.t=0;e.hit=0;fx('slam',e.x+e.d*34,e.y)}}
-      else if(e.st===2){if(!e.hit&&e.t<.1){const a=e.x-(e.d>0?14:66);if(pbox(a,a+80,e.y-46,e.y)){e.hit=1;const r=guardHit(p,p.x+e.d*-8,p.y-16,e.d);if(r===2){e.stun=2.6;e.t=0;fx('stagger',e.x,e.y)}else if(!r)hurt(p,e.d)}}if(e.t>.75){e.st=0;e.t=.2}}
+      else if(e.st===2){if(!e.hit&&e.t<.1){const a=e.x-(e.d>0?14:66);if(pbox(a,a+80,e.y-46,e.y)){e.hit=1;const r=guardHit(p,p.x+e.d*-8,p.y-16,e.d,2);if(r===2){e.stun=STAGGER;e.t=0;fx('stagger',e.x,e.y)}else if(!r)hurt(p,e.d)}}if(e.t>.75){e.st=0;e.t=.2}}
     }}
   for(const o of S.orb){o.ox=o.x;o.oy=o.y;if(o.dead)continue;o.t+=dt;o.x+=o.vx*dt;
     if(o.t>4||isS(tile(Math.floor(o.x/T),Math.floor(o.y/T)))){o.dead=1;fx('pop',o.x,o.y);continue}
     if(o.r){for(const e of S.en)if(!e.dead&&e.k!='bell'){const [w,h]=ES[e.k];if(over(o.x-7,o.y-7,o.x+7,o.y+7,e.x-w/2,e.x+w/2,e.y-h,e.y)){o.dead=1;fx('hit',o.x,o.y);damage(e,REFLECT,sgn(o.vx),150);chain();stop(.06);break}}}
-    else if(pbox(o.x-6,o.x+6,o.y-6,o.y+6)&&p.inv<=0){const r=guardHit(p,o.x,o.y,sgn(o.vx));if(r===2){o.r=1;o.vx*=-2.4;o.t=0}else{o.dead=1;if(!r)hurt(p,sgn(o.vx));else fx('pop',o.x,o.y)}}}
+    else if(pbox(o.x-6,o.x+6,o.y-6,o.y+6)&&open(p)){const r=guardHit(p,o.x,o.y,sgn(o.vx));if(r===2){o.r=1;o.vx*=-2.4;o.t=0}else{o.dead=1;if(!r)hurt(p,sgn(o.vx));else fx('pop',o.x,o.y)}}}
   if(S.orb.some(o=>o.dead))S.orb=S.orb.filter(o=>!o.dead)}
 newRun();
 
@@ -324,8 +333,12 @@ const FX={
  heave(p){sq(.9,1.1);noise(.1,.07,500,{to:900})},
  slash(p){sq(1.2,.88);arcs.push({f:p.f,l:.24,m:.24});noise(.16,.24,1500,{to:350});tone(130,.14,'sine',.16,{to:60});shk(1.5)},
  swap(p,c){an.sw=.14;sq(1.16,1.12);ring(p.x,p.y-15,COL[c],38,5,.24);burst(p.x,p.y-15,10,COL[c],170,{g:0,k:1});tone(hz([12,7,3][c]),.16,'triangle',.16);tone(hz([19,12,10][c]),.2,'sine',.12);arcs.length=0},
- guard(p){tone(hz(15),.1,'sine',.1)},
- parry(x,y){ring(x,y,CREAM,60,7,.3);ring(x,y,COL[2],40,5,.22);burst(x,y,16,PALE[2],240,{g:0,k:1});tone(hz(24),.5,'sine',.22);tone(hz(31),.6,'sine',.14);shk(4);flash=.5},
+ guard(p,fresh){fresh?tone(hz(15),.1,'sine',.1):tone(hz(-2),.06,'triangle',.07)},
+ dud(p){tone(120,.07,'square',.06)},
+ gbreak(p){burst(p.x+p.f*12,p.y-16,18,PALE[2],230,{r:1.4});burst(p.x+p.f*12,p.y-16,8,INK,190);shk(5);noise(.25,.25,2600,{to:600});tone(300,.3,'sawtooth',.11,{to:80})},
+ gback(p){ring(p.x,p.y-15,PALE[2],28,4,.25);tone(hz(12),.14,'sine',.1)},
+ riposte(x,y){ring(x,y,GOLD,54,8,.28);burst(x,y,14,GOLD,260,{g:0,k:1});tone(hz(12),.3,'square',.09);tone(hz(19),.4,'triangle',.13);shk(5)},
+ parry(x,y){ring(x,y,CREAM,60,7,.3);ring(x,y,GOLD,40,5,.22);burst(x,y,16,PALE[2],240,{g:0,k:1});tone(hz(24),.5,'sine',.22);tone(hz(31),.6,'sine',.14);shk(4);flash=.5},
  block(x,y){burst(x,y,6,COL[2],130);tone(hz(-5),.1,'square',.07)},
  hit(x,y,a){burst(x,y,9,CREAM,210,{g:0});ring(x,y,COL[1],22,4,.16);tone(hz(PENT[nIdx++%PENT.length]),.16,'square',.1);noise(.06,.2,1200);shk(a?5:1.5)},
  clank(x,y){burst(x,y,6,'#c9a7b5',150);tone(330,.07,'square',.09,{to:210})},
@@ -424,10 +437,10 @@ function girl(x,y,f,o){ // o: flat colour for ghosts / white flash
     if(C){c.fillStyle='#ff9f9f';ell(.2,hy0+4,1.4,.8);c.fill()}else{c.strokeStyle=HAIR2;c.lineWidth=1.4;c.beginPath();c.arc(0,hy0-1,7.4,-2.2,-1.3);c.stroke()}
     if(C===2){c.strokeStyle='#fff';c.lineWidth=1.4;c.beginPath();c.arc(-1,hy0-2,8.4,-2.5,-1.5);c.stroke()}}
   if(C===2){ // shield: carried at the hip, raised in front to guard
-    const hot=sh&&p.parT>0,z=sh?1.3:.72;c.save();c.translate(sh?13:ha[0]+1,sh?-16:ha[1]+1);c.scale(z,z);
+    const hot=sh&&p.parT>0,dull=p.gb>0||sh&&!hot&&p.parCd>0,z=sh?1.3:.72;c.save();c.translate(sh?13:ha[0]+1,sh?-16:ha[1]+1);c.scale(z,z);
     const Q=()=>{c.beginPath();c.moveTo(-7,-12);c.quadraticCurveTo(0,-15,7,-12);c.quadraticCurveTo(8.5,3,0,13);c.quadraticCurveTo(-8.5,3,-7,-12);c.closePath()};
-    Q();c.strokeStyle=flat||INK;c.lineWidth=5;c.stroke();c.strokeStyle=flat||(hot?'#fff':PALE[2]);c.lineWidth=2.4;c.stroke();c.fillStyle=flat||(hot?'#fff3b8':COL[2]);c.fill();
-    if(!flat){c.fillStyle=hot?GOLD:PALE[2];c.fillRect(-1.2,-11,2.4,20);c.fillRect(-6,-5,12,2.4);c.fillStyle='#3d5378';ell(0,-3.8,2.6,2.6);c.fill()}c.restore()}
+    Q();c.strokeStyle=flat||INK;c.lineWidth=5;c.stroke();c.strokeStyle=flat||(hot?'#fff':PALE[2]);c.lineWidth=2.4;c.stroke();c.fillStyle=flat||(hot?'#fff3b8':dull?'#56617a':COL[2]);c.fill();
+    if(!flat){c.fillStyle=hot?GOLD:dull?'#8f9bb3':PALE[2];c.fillRect(-1.2,-11,2.4,20);c.fillRect(-6,-5,12,2.4);c.fillStyle='#3d5378';ell(0,-3.8,2.6,2.6);c.fill()}c.restore()}
   c.restore()}
 function tails(dx,dy){c.lineCap=c.lineJoin='round';for(const [col,add] of [[INK,2.6],[HAIR,0]])an.ch.forEach(a=>{c.strokeStyle=col;for(let k=1;k<a.length;k++){c.lineWidth=[0,5.2,6,5.6,4.6,3.4,2][k]+add;c.beginPath();c.moveTo(a[k-1].x+dx,a[k-1].y+dy);c.lineTo(a[k].x+dx,a[k].y+dy);c.stroke()}});
   an.ch.forEach(a=>{ell(a[0].x+dx,a[0].y+dy,2.6,2.6);c.fillStyle=COL[S.p.c];c.fill()})}
@@ -505,6 +518,8 @@ function draw(al,now){
     const blink=p.inv>0&&p.hurtT<=0&&!p.guard&&Math.floor(t*16)%2&&S.chain===0;c.globalAlpha=blink?.45:1;
     tails(ipx-p.x,ipy-p.y);girl(ipx,ipy,p.f,{c:p.c,flat:an.sw>.07?'#fff':p.hurtT>.1?'#fff':null});c.globalAlpha=1;
     if(p.guard){const r=23+(p.parT>0?4:0);c.globalAlpha=p.parT>0?.95:.5;c.strokeStyle=p.parT>0?'#fff':PALE[2];c.lineWidth=p.parT>0?3.5:2;ell(ipx,ipy-15,r,r);c.stroke();c.globalAlpha=1}
+    if(p.rip>0){const q=p.rip/RIPT;c.strokeStyle=INK;c.lineWidth=5;c.beginPath();c.arc(ipx,ipy-15,27,-PI/2,-PI/2+TAU*q);c.stroke();c.strokeStyle=GOLD;c.lineWidth=2.6;c.stroke()} // time left on the stronger hit
+    if(p.gb>0||p.gp<GUARD||p.c===2&&p.guard)for(let j=0;j<GUARD;j++){const x=ipx+(j-1)*9,y=ipy-56;c.fillStyle=INK;ell(x,y,4.4,4.4);c.fill();c.fillStyle=p.gb>0?COL[1]:j<p.gp?PALE[2]:'#6b4a68';ell(x,y,2.9,2.9);c.fill()}
     for(const a of arcs)slashFx(a,ipx,ipy)}
   for(const q of parts){c.globalAlpha=Math.min(1,q.l/q.m*1.6);c.fillStyle=q.c;if(q.k)star(q.x,q.y,q.r*1.9);else{ell(q.x,q.y,q.r,q.r);c.fill()}}c.globalAlpha=1;
   for(const r of rings){const e=1-r.l/r.m,o=1-(1-e)**3;c.strokeStyle=r.c;c.lineWidth=r.w*(1-e)+.2;ell(r.x,r.y,r.r*o+2,r.r*o+2);c.stroke()}
@@ -577,7 +592,7 @@ $('bFs').onclick=()=>{$('bFs').blur();try{document.fullscreenElement?document.ex
 function keysUI(){$('keys').innerHTML=ACT.map(([a,n])=>`<button id="k-${a}" data-a="${a}" class="${waiting===a?'w':''}">${n}<b>${waiting===a?'Press a key':keyName(bind[a])}</b></button>`).join('')}
 $('keys').onclick=e=>{const b=e.target.closest('button');if(b){if(!paused)setPause(true);waiting=b.dataset.a;keysUI()}};
 $('pW').onclick=()=>{Object.assign(bind,BW);save('mm-keys',bind);keysUI()};$('pA').onclick=()=>{Object.assign(bind,BA);save('mm-keys',bind);keysUI()};keysUI();
-const SL=[['run','Run speed',110,260,2,v=>v+' px/s'],['jumpH','Jump height',44,100,1,v=>(v/T).toFixed(1)+' tiles'],['apexT','Time to apex',.22,.5,.005,v=>Math.round(v*1000)+' ms'],['hang','Apex gravity',.2,1,.05,v=>Math.round(v*100)+'%'],['fast','Ninja speed',1,1.7,.05,v=>'×'+v.toFixed(2)],['parry','Parry window',.06,.3,.01,v=>Math.round(v*1000)+' ms'],['coyote','Ledge grace',0,.2,.01,v=>Math.round(v*1000)+' ms'],['buffer','Input buffer',0,.25,.01,v=>Math.round(v*1000)+' ms'],['hitstop','Hit-stop',0,2,.1,v=>Math.round(v*100)+'%']];
+const SL=[['run','Run speed',110,260,2,v=>v+' px/s'],['jumpH','Jump height',44,100,1,v=>(v/T).toFixed(1)+' tiles'],['apexT','Time to apex',.22,.5,.005,v=>Math.round(v*1000)+' ms'],['hang','Apex gravity',.2,1,.05,v=>Math.round(v*100)+'%'],['fast','Ninja speed',1,1.7,.05,v=>'×'+v.toFixed(2)],['parry','Parry window',.06,.3,.01,v=>Math.round(v*1000)+' ms'],['parRec','Parry recovery',0,.8,.02,v=>Math.round(v*1000)+' ms'],['rip','Parry bonus hit',1,4,.25,v=>'×'+v.toFixed(2)],['coyote','Ledge grace',0,.2,.01,v=>Math.round(v*1000)+' ms'],['buffer','Input buffer',0,.25,.01,v=>Math.round(v*1000)+' ms'],['hitstop','Hit-stop',0,2,.1,v=>Math.round(v*100)+'%']];
 function tuneUI(){$('sl').innerHTML=SL.map(([a,n,lo,hi,st,f])=>`<label>${n}<input type="range" id="t-${a}" min="${lo}" max="${hi}" step="${st}" value="${F[a]}"><output id="o-${a}">${f(F[a])}</output></label>`).join('')}tuneUI();
 $('sl').oninput=e=>{const a=e.target.id.slice(2);F[a]=+e.target.value;$('o-'+a).textContent=SL.find(s=>s[0]===a)[5](F[a]);save('mm-feel',F)};$('sl').onchange=e=>e.target.blur();
 $('tR').onclick=()=>{Object.assign(F,FD);save('mm-feel',F);tuneUI()};
