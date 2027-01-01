@@ -23,7 +23,7 @@ Needs [Node.js](https://nodejs.org) 22.2 or newer. There is nothing to install w
 - One art pixel is one game pixel. The view is 640x360, tiles are 20x20, and her hitbox is 12x28.
 - Characters face right. The game flips them.
 - Keep tag names, frame counts and the ground line (pivot) as in `spec.json`. To change a frame count, change it there too.
-- `heroine` is the plain costume. The game uses it for any costume without its own sprite, with the ribbon in the costume colour.
+- `heroine` is the school uniform she starts and respawns in. The game also uses it for any costume without its own sprite, with the ribbon in the costume colour.
 - `ninja`, `valkyrie` and `maiden` share the group `girl`, the same basic tags and the same poses, so a mid-animation swap lines up.
 - `shield` has the same tags and frame counts as `maiden` and is drawn on top of her. The game recolours it gold for a parry and grey when it can only block, and hides it while broken. Change a frame count in one and change it in the other.
 

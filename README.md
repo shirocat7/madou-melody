@@ -21,6 +21,8 @@ A fast 2D action platformer about a magical girl who swaps between three costume
 | Valkyrie | Attack | 50% more damage | Greatsword: one slow, wide swing, 3 damage with the passive; the only thing that breaks crystal |
 | Iron Maiden | Defense | Takes half damage | Shield: hold to block from the front and to pass through energy beams; raise it within 0.16 s of impact to parry |
 
+She starts the level, and every respawn, in her **school uniform**: normal speed and damage, and no action. Any costume key, or next costume, transforms her, and she cannot swap back to the uniform. Next costume goes to Ninja first.
+
 Health is five hearts: a normal hit costs one heart, or half a heart as Iron Maiden. Spikes and falls send her back to the checkpoint in any costume.
 
 ## Shield and parry
@@ -68,11 +70,11 @@ There are 31 gems to collect. The game tracks time, longest hit chain and falls.
 ## Look and sound
 
 - **Style:** pixel art at 640x360, with dark outlines, chunky shapes and few colours. No music theme in the visuals.
-- **Heroine:** messy dark hair with a curl on top, a long braid, violet eyes, and about 42 px tall. Her plain school sailor uniform is drawn and animated but not used in play yet.
+- **Heroine:** messy dark hair with a curl on top, a long braid, violet eyes, and about 42 px tall. She wears a plain school sailor uniform until she transforms.
 - **Costumes:** Ninja has a teal tunic, mask, headband and long red scarf. Valkyrie has gold armour, a crimson skirt, wings and a greatsword. Iron Maiden has full steel plate, a plumed knight's helmet and a shield.
 - **World:** grassy earth and wooden ledges in front of a dark city at night. Checkpoints are street lamps, pickups are gems, and the goal is a glowing archway. The background stays dark and quiet, because bright lights were too distracting.
 - **Enemies:** the Crow was the Bell and the Turret was the Horn in earlier versions. The code still uses the old names.
-- **Sound:** each costume has its own music layer, which changes on swap.
+- **Sound:** each costume has its own music layer, which changes on swap. In the school uniform only the base music plays.
 
 Each costume keeps its colour: teal, crimson and steel blue.
 
