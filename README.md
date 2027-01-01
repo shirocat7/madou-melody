@@ -4,7 +4,7 @@ As of 1 January 2027, on `main` in [shirocat7/madou-melody](https://github.com/s
 
 ## What it is
 
-A fast 2D action platformer about a magical girl who swaps between three costumes mid-jump and mid-fight. Each costume has one passive and one action, so the skill is in wearing the right one at the right moment. The current build is a playable one-level prototype that runs in the browser from a single file, `index.html`.
+A fast 2D action platformer about a magical girl who swaps between three costumes mid-jump and mid-fight. Each costume has one passive and one action, so the skill is in wearing the right one at the right moment. The current build has a tutorial of ten playable levels, and runs in the browser from a single file, `index.html`.
 
 ## Core rules
 
@@ -54,18 +54,24 @@ Down plus jump drops through thin platforms. Keys can be remapped, and touch con
 | Turret | 4 | Fires shots that can be parried back |
 | Brute (boss) | 18 | Armoured until its hammer swing is parried, then open for 1.5 seconds; beating it opens the gate to the goal |
 
-## Level flow
+## Tutorial
 
-1. Basic movement and jumping
-2. A long gap that needs Ninja's speed, then a wall-jump shaft
-3. Mutes and a crystal wall for Valkyrie
-4. A pit with crows to clear using stars
-5. A turret to parry and beams to walk through as Iron Maiden
-6. Beam gaps: jump as Ninja, swap, then shield in mid-air
-7. A climb that mixes wall jumps with breaking crystal
-8. The Brute, then the goal
+| Level | What it is about |
+|---|---|
+| 1. Edge of Town | Each costume once, then two together |
+| 2. Laundry Lines | Thin ledges and crows, with a high and a low route |
+| 3. The Old Quarry | Crystal walls, a crystal floor and a hidden tunnel |
+| 4. Checkpoint Road | Turrets and parrying |
+| 5. Drainage Tunnels | Beams over spikes under a low ceiling |
+| 6. Clock Tower | A vertical climb: wall jump, swap, smash the crystal |
+| 7. Night Market | Three fights; the gates shut until each room is clear |
+| 8. Last Train | Carriages with sweeping beams between them |
+| 9. Dam Break | Rising water, with fast and slow ways past obstacles |
+| 10. The Broken Gate | A short test from each level, then the Brute between two switching beams |
 
-There are 31 gems to collect. The game tracks time, longest hit chain and falls.
+Every level is open from the start, from **Levels** on the title and pause screens. The game keeps the best time and most gems for each level, and tracks the longest hit chain and falls in each run.
+
+Levels are data in `LEVELS` in `index.html`; the comment above it explains the format. The first test level is kept there as `prototype`, out of the menu. Add `#prototype` to the address to open it.
 
 ## Look and sound
 
@@ -85,7 +91,8 @@ Sprites are Aseprite files in `art/src`. Edit one, run `npm run art`, and the ga
 
 ## Status
 
-- **Art still to do:** the Mute, spikes, crystal and gate are early art. The title, menu buttons and the page below the game are still normal web page text.
+- **Checked for the tutorial levels:** a scripted run finishes all ten levels in the real rules, enemies and boss included, without being hit. The prototype plays exactly as before. Nobody has played the levels by hand yet, so difficulty and pacing are untested.
+- **Art still to do:** the Mute, spikes, crystal and gate are early art. The train carriages are drawn in code, not in Aseprite. The title, menu buttons and the page below the game are still normal web page text.
 - **Checked since the art update:** each costume move, enemy and effect in the running game, the school uniform and wand, and the win screen. The only rule added since then is the school uniform.
 - **Checked with scripted runs before the art update:** a full start-to-finish run, costume rules, gaps, climbs, the crow pit, beams, the boss, and the parry against mashing and constant blocking.
 - **Not checked yet:** a full start-to-finish playthrough by a person, how the new parry feels, and gamepad and touch controls.
