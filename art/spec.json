@@ -11,12 +11,15 @@
     "girlNavyDark":"#252c56", "girlRed":"#e5343f", "girlRedDark":"#a3213d", "girlEye":"#6a55bd", "girlShoe":"#6b3b34",
     "girlMouth":"#b3263f", "ninjaTealDark":"#0b6e6c", "ninjaTeal":"#12a99a", "ninjaDeep":"#174a57", "ninjaLegging":"#1f6672",
     "plateDeep":"#2f3f66", "plateDark":"#4b628f", "plate":"#7f9ccb", "ninjaMint":"#8ff0dc", "goldDeep":"#b9741d",
-    "plateLight":"#c3d4ee", "plateWhite":"#eef5ff", "valkyrieRose":"#f26a70", "goldBright":"#f7b52c", "goldPale":"#ffe08a"
+    "plateLight":"#c3d4ee", "plateWhite":"#eef5ff", "valkyrieRose":"#f26a70", "goldBright":"#f7b52c", "goldPale":"#ffe08a",
+    "earth":"#8f5740", "earthLight":"#b37a55", "earthDark":"#6f3f38", "earthDeep":"#57313a", "earthDeeper":"#452634",
+    "stone":"#a8949a", "stoneLight":"#cdbcbb", "stoneDark":"#7a6570", "grass":"#86a845", "grassLight":"#bcd160",
+    "grassDark":"#557a3c", "wood":"#a8683f", "woodLight":"#d19a5c"
   },
   "sprites": {
     "heroine": {"group": "girl", "size": [64, 56], "pivot": [39, 52], "hitbox": [12, 28], "grounded": ["idle", "idleBlink", "land"], "tags": {"idle": 12, "idleBlink": 12, "run": 8, "jump": 2, "apex": 1, "fall": 4, "land": 2, "hurt": 4}},
     "mute": {"size": [40, 36], "pivot": [20, 33], "hitbox": [22, 20], "grounded": ["walk", "hurt"], "tags": {"walk": 6, "hurt": 1}},
-    "tiles": {"size": [20, 20], "pivot": [0, 0], "tags": {"fill": 3, "left": 1, "right": 1, "bottom": 1, "key": 1, "keyDown": 3, "blackKey": 1, "thin": 4, "spikes": 1, "crystal": 1, "gate": 1}},
+    "tiles": {"size": [20, 20], "pivot": [0, 0], "tags": {"soil": 6, "deep": 6, "join": 4, "nub": 4, "left": 2, "right": 2, "bottom": 2, "grass": 4, "endL": 1, "endR": 1, "tuft": 4, "ledge": 4, "spikes": 1, "crystal": 1, "gate": 1}},
     "ninja": {"group": "girl", "size": [96, 72], "pivot": [53, 62], "hitbox": [12, 28], "grounded": ["idle", "idleBlink", "land"], "tags": {"idle": 12, "idleBlink": 12, "run": 8, "jump": 2, "apex": 1, "fall": 4, "land": 2, "hurt": 4, "throw": 3, "throwAir": 3, "slide": 2}},
     "valkyrie": {"group": "girl", "size": [96, 72], "pivot": [53, 62], "hitbox": [12, 28], "grounded": ["idle", "idleBlink", "land"], "tags": {"idle": 12, "idleBlink": 12, "run": 8, "jump": 2, "apex": 1, "fall": 4, "land": 2, "hurt": 4, "swing": 6, "swingAir": 6}},
     "maiden": {"group": "girl", "size": [96, 72], "pivot": [53, 62], "hitbox": [12, 28], "grounded": ["idle", "idleBlink", "land"], "tags": {"idle": 12, "idleBlink": 12, "run": 8, "jump": 2, "apex": 1, "fall": 4, "land": 2, "hurt": 4, "guard": 2, "guardRun": 8, "guardAir": 1, "parry": 2, "break": 3}},

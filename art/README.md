@@ -35,10 +35,14 @@ Needs [Node.js](https://nodejs.org) 22.2 or newer. There is nothing to install w
 | `swing`, `swingAir` | Valkyrie: frames follow the swing's own timer, so their lengths should still add up to 0.5 s. It can hit from 0.10 to 0.23 s |
 | `guard`, `guardRun`, `guardAir`, `parry`, `break` | Iron Maiden: shield up, parry, shield breaking |
 
+## Ground tiles
+
+The game builds ground from layers: `soil` (or `deep` two tiles in from any opening, with `join` and `nub` where the two meet), then `left`, `right` and `bottom` where a side is open, then `grass` with `endL` and `endR` at the ends. `tuft` is drawn one tile above the grass. Each tag's frames are random variants. `ledge` is the drop-through platform: middle, left end, right end, single.
+
 ## Still placeholders
 
-`mute` and `tiles` are test art from before the style was chosen. The other enemies, the background and the effects are still vector.
+`mute`, and the spikes, crystal and gate in `tiles`, are test art from before the style was chosen. The other enemies, the background and the effects are still vector.
 
 ## Scripts that draw
 
-`npm run art:draw` regenerates the placeholder Mute and tiles from `tools/draw`. It skips any file edited by hand since then. The heroine and her costumes have no script here; edit them in Aseprite.
+`npm run art:draw` regenerates the Mute and the tiles from `tools/draw`. It skips any file edited by hand since then. The heroine and her costumes have no script here; edit them in Aseprite.
