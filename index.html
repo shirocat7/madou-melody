@@ -360,22 +360,22 @@ function shieldSheet(k){if(!k)return sheet;if(shTint[k])return shTint[k];const q
   for(let j=0;j<d.data.length;j+=4){const v=m.get(d.data[j]<<16|d.data[j+1]<<8|d.data[j+2]);if(v!=null){d.data[j]=v>>16;d.data[j+1]=v>>8&255;d.data[j+2]=v&255}}
   g.putImageData(d,0,0);return shTint[k]=q}
 // the uniform's cloth only: no skin, hair, eyes or wand
-let cloth=null,glint=null;
+let cloth=null;
 function clothSheet(){if(cloth)return cloth;const W=sheet.width,H=sheet.height,q=document.createElement('canvas');q.width=W;q.height=H;const g=q.getContext('2d');g.drawImage(sheet,0,0);const d=g.getImageData(0,0,W,H),D=d.data,
-    kind=new Map([[0xfffaf3,1],[0xc3c6e2,1],[0x8b8fbb,1],[0x36437a,1],[0x5a6db0,1],[0x252c56,1],[0xe5343f,2],[0xa3213d,2]]),K=new Uint8Array(W*H),seen=new Uint8Array(W*H);
+    kind=new Map([[0xfffaf3,1],[0xc3c6e2,1],[0x8b8fbb,1],[0x36437a,1],[0x5a6db0,1],[0x252c56,1],[0xe5343f,2],[0xa3213d,2],[0x6b3b34,2]]),K=new Uint8Array(W*H),seen=new Uint8Array(W*H);
   for(let n=0;n<W*H;n++)if(D[n*4+3])K[n]=kind.get(D[n*4]<<16|D[n*4+1]<<8|D[n*4+2])||0;
   for(const a of Object.values(ART.sprites.heroine.anims))for(const [fx,fy,w,h] of a)for(let y=fy;y<fy+h;y++)for(let x=fx;x<fx+w;x++){const n=y*W+x;if(!K[n]||seen[n])continue;const st=[n],got=[];let white=0;seen[n]=1;
     while(st.length){const m=st.pop();got.push(m);if(K[m]===1)white++;for(const e of [m-1,m+1,m-W,m+W]){const X=e%W,Y=e/W|0;if(X>=fx&&X<fx+w&&Y>=fy&&Y<fy+h&&K[e]&&!seen[e]){seen[e]=1;st.push(e)}}}
-    if(!white||got.length<3)for(const m of got)K[m]=0} // eye highlights, braid tie and wand are not cloth
+    if(!white||got.length<2)for(const m of got)K[m]=0} // eye highlights, braid tie and wand are not cloth
   for(let n=0;n<W*H;n++){D[n*4]=D[n*4+1]=D[n*4+2]=255;D[n*4+3]=K[n]&&seen[n]?255:0}
   g.putImageData(d,0,0);return cloth=q}
-function shine(F,x,y,f,t){const m=clothSheet(),[sx,sy,w,h,ox,oy]=F;if(!glint)glint=document.createElement('canvas');if(glint.width<w||glint.height<h){glint.width=Math.max(w,80);glint.height=Math.max(h,80)}
-  const g=glint.getContext('2d');g.globalCompositeOperation='source-over';g.clearRect(0,0,glint.width,glint.height);g.fillStyle='#fff6d829';g.fillRect(0,0,w,h);  // soft steady glow
-  if(!calm){const p=Math.floor((t%1.05)/.8*(w+h*.6+16))-8;for(let j=0;j<h;j++){const X=p-Math.floor((h-j)*.6);g.fillStyle='#ffe9a399';g.fillRect(X-2,j,9,1);g.fillStyle='#ffffffcc';g.fillRect(X,j,4,1)}} // one glint sweeping across
-  g.globalCompositeOperation='destination-in';g.drawImage(m,sx,sy,w,h,0,0,w,h);
-  c.save();c.imageSmoothingEnabled=false;c.translate(x,y);c.scale(f,1);c.drawImage(glint,0,0,w,h,ox,oy,w,h);c.restore()}
+// her uniform turns solid white, with a soft halo behind her; fades in quickly and then holds steady
+function shine(F,x,y,f,t,behind){const m=clothSheet(),[sx,sy,w,h,ox,oy]=F,a=c.globalAlpha,q=Math.min(1,t/.18),put=(i,j)=>c.drawImage(m,sx,sy,w,h,ox+i,oy+j,w,h);c.save();c.imageSmoothingEnabled=false;c.translate(x,y);c.scale(f,1);
+  if(behind)for(const [r,o] of [[5,.05],[4,.07],[3,.1],[2,.16]]){c.globalAlpha=a*q*o;for(let k=0;k<8;k++)put(Math.round(Math.cos(k*PI/4)*r),Math.round(Math.sin(k*PI/4)*r))}
+  else{c.globalAlpha=a*q;put(0,0)}
+  c.restore()}
 function spriteGirl(C,A,x,y,f,flat){const p=S.p,[tag,k]=girlPose(A);
-  if(!flat&&started)rim(A[tag][k],x,y,f);blit(A[tag][k],x,y,f,flat,dyed(C));
+  if(p.wand&&!flat)shine(A[tag][k],x,y,f,p.wT,true);if(!flat&&started)rim(A[tag][k],x,y,f);blit(A[tag][k],x,y,f,flat,dyed(C));
   const sh=C===2&&art(GIRL[2])&&art('shield');if(sh&&(p.gb<=0||tag==='break')){const hot=p.guard&&p.parT>0||tag==='parry',dull=p.guard&&!hot&&p.parCd>0;blit(sh[tag][k],x,y,f,flat,shieldSheet(hot?'hot':dull?'dull':''))}
   if(p.wand&&!flat)shine(A[tag][k],x,y,f,p.wT)}
 
