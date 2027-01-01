@@ -23,17 +23,22 @@ Needs [Node.js](https://nodejs.org) 22.2 or newer. There is nothing to install w
 - One art pixel is one game pixel. The view is 640x360, tiles are 20x20, and her hitbox is 12x28.
 - Characters face right. The game flips them.
 - Keep tag names, frame counts and the ground line (pivot) as in `spec.json`. To change a frame count, change it there too.
-- `heroine` is the plain costume. Until a costume has its own sprite, the game draws the plain heroine for it with the ribbon and braid tie in the costume colour.
-- Costumes share the group `girl` and should use the same tags and poses, so a mid-animation swap lines up.
+- `heroine` is the plain costume. The game uses it for any costume without its own sprite, with the ribbon in the costume colour.
+- `ninja`, `valkyrie` and `maiden` share the group `girl`, the same basic tags and the same poses, so a mid-animation swap lines up.
+- `shield` has the same tags and frame counts as `maiden` and is drawn on top of her. The game recolours it gold for a parry and grey when it can only block, and hides it while broken. Change a frame count in one and change it in the other.
+
+## Costume moves
+
+| Tag | Used for |
+|---|---|
+| `throw`, `throwAir`, `slide` | Ninja: star throw, wall slide |
+| `swing`, `swingAir` | Valkyrie: frames follow the swing's own timer, so their lengths should still add up to 0.5 s. It can hit from 0.10 to 0.23 s |
+| `guard`, `guardRun`, `guardAir`, `parry`, `break` | Iron Maiden: shield up, parry, shield breaking |
 
 ## Still placeholders
 
-`mute` and `tiles` are test art from before the style was chosen. Throwing and wall sliding have no frames of their own yet, and the sword and shield are still vector drawings.
+`mute` and `tiles` are test art from before the style was chosen. The other enemies, the background and the effects are still vector.
 
 ## Scripts that draw
 
-`npm run art:draw` regenerates the placeholder Mute and tiles from `tools/draw`. It skips any file edited by hand since then. `heroine.aseprite` has no script here; edit it in Aseprite.
-
-## Adding a costume
-
-Save `ninja.aseprite`, `valkyrie.aseprite` or `maiden.aseprite` in `src`, add it to `spec.json` with the same tags as `heroine`, and run `npm run art`. The game uses it straight away.
+`npm run art:draw` regenerates the placeholder Mute and tiles from `tools/draw`. It skips any file edited by hand since then. The heroine and her costumes have no script here; edit them in Aseprite.

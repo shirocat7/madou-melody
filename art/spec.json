@@ -8,11 +8,18 @@
     "creamShade":"#e9cfc4", "crystal":"#4fb6d6", "crystalLight":"#a9e8f5", "white":"#ffffff", "girlInk":"#2b1b33",
     "girlHair":"#503645", "girlHairLight":"#8d6868", "girlHairDark":"#3b2738", "girlSkin":"#ffe2c8", "girlSkinShade":"#f0ad90",
     "girlWhite":"#fffaf3", "girlWhiteShade":"#c3c6e2", "girlWhiteEdge":"#8b8fbb", "girlNavy":"#36437a", "girlNavyLight":"#5a6db0",
-    "girlNavyDark":"#252c56", "girlRed":"#e5343f", "girlRedDark":"#a3213d", "girlEye":"#6a55bd", "girlShoe":"#6b3b34", "girlMouth":"#b3263f"
+    "girlNavyDark":"#252c56", "girlRed":"#e5343f", "girlRedDark":"#a3213d", "girlEye":"#6a55bd", "girlShoe":"#6b3b34",
+    "girlMouth":"#b3263f", "ninjaTealDark":"#0b6e6c", "ninjaTeal":"#12a99a", "ninjaDeep":"#174a57", "ninjaLegging":"#1f6672",
+    "plateDeep":"#2f3f66", "plateDark":"#4b628f", "plate":"#7f9ccb", "ninjaMint":"#8ff0dc", "goldDeep":"#b9741d",
+    "plateLight":"#c3d4ee", "plateWhite":"#eef5ff", "valkyrieRose":"#f26a70", "goldBright":"#f7b52c", "goldPale":"#ffe08a"
   },
   "sprites": {
     "heroine": {"group": "girl", "size": [64, 56], "pivot": [39, 52], "hitbox": [12, 28], "grounded": ["idle", "idleBlink", "land"], "tags": {"idle": 12, "idleBlink": 12, "run": 8, "jump": 2, "apex": 1, "fall": 4, "land": 2, "hurt": 4}},
     "mute": {"size": [40, 36], "pivot": [20, 33], "hitbox": [22, 20], "grounded": ["walk", "hurt"], "tags": {"walk": 6, "hurt": 1}},
-    "tiles": {"size": [20, 20], "pivot": [0, 0], "tags": {"fill": 3, "left": 1, "right": 1, "bottom": 1, "key": 1, "keyDown": 3, "blackKey": 1, "thin": 4, "spikes": 1, "crystal": 1, "gate": 1}}
+    "tiles": {"size": [20, 20], "pivot": [0, 0], "tags": {"fill": 3, "left": 1, "right": 1, "bottom": 1, "key": 1, "keyDown": 3, "blackKey": 1, "thin": 4, "spikes": 1, "crystal": 1, "gate": 1}},
+    "ninja": {"group": "girl", "size": [96, 72], "pivot": [53, 62], "hitbox": [12, 28], "grounded": ["idle", "idleBlink", "land"], "tags": {"idle": 12, "idleBlink": 12, "run": 8, "jump": 2, "apex": 1, "fall": 4, "land": 2, "hurt": 4, "throw": 3, "throwAir": 3, "slide": 2}},
+    "valkyrie": {"group": "girl", "size": [96, 72], "pivot": [53, 62], "hitbox": [12, 28], "grounded": ["idle", "idleBlink", "land"], "tags": {"idle": 12, "idleBlink": 12, "run": 8, "jump": 2, "apex": 1, "fall": 4, "land": 2, "hurt": 4, "swing": 6, "swingAir": 6}},
+    "maiden": {"group": "girl", "size": [96, 72], "pivot": [53, 62], "hitbox": [12, 28], "grounded": ["idle", "idleBlink", "land"], "tags": {"idle": 12, "idleBlink": 12, "run": 8, "jump": 2, "apex": 1, "fall": 4, "land": 2, "hurt": 4, "guard": 2, "guardRun": 8, "guardAir": 1, "parry": 2, "break": 3}},
+    "shield": {"group": "girl", "size": [96, 72], "pivot": [53, 62], "hitbox": [12, 28], "grounded": [], "tags": {"idle": 12, "idleBlink": 12, "run": 8, "jump": 2, "apex": 1, "fall": 4, "land": 2, "hurt": 4, "guard": 2, "guardRun": 8, "guardAir": 1, "parry": 2, "break": 3}}
   }
 }
