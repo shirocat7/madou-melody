@@ -53,9 +53,13 @@ The second frame of each skyline is the same city with some neon and beacons dim
 
 The game adds a thin pale edge around the heroine and enemies so their dark outlines show up at night. Do not draw it into the sprites.
 
+## Effects and on-screen display
+
+`slash` is centred on the swing and plays over 0.24 s. `impact`, `ninjaStar`, `heart`, `hudGem`, `pip` (shield hits left) and `slot` (costume buttons, in the order Ninja, Valkyrie, Iron Maiden) are also sprites. Sparks, rings, the parry timer and the 5x7 text font are drawn in code on the same pixel grid.
+
 ## Still placeholders
 
-The Mute, spikes, crystal and gate are early art. Slashes, sparks, rings, the ninja star and the on-screen display are still vector.
+The Mute, spikes, crystal and gate are early art. The title, menu buttons and everything below the game are normal web page text.
 
 ## Scripts that draw
 

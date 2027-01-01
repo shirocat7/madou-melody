@@ -46,6 +46,13 @@
     "crow": {"size": [52, 46], "pivot": [26, 36], "hitbox": [24, 24], "tags": {"fly": 6}},
     "turret": {"size": [56, 50], "pivot": [24, 46], "hitbox": [26, 34], "tags": {"idle": 2, "charge": 3, "fire": 2, "stun": 2}},
     "shot": {"size": [20, 20], "pivot": [10, 10], "tags": {"red": 2, "gold": 2}},
-    "brute": {"size": [136, 100], "pivot": [56, 92], "hitbox": [40, 56], "tags": {"walk": 4, "wind": 3, "slam": 3, "stun": 2}}
+    "brute": {"size": [136, 100], "pivot": [56, 92], "hitbox": [40, 56], "tags": {"walk": 4, "wind": 3, "slam": 3, "stun": 2}},
+    "slash": {"size": [124, 116], "pivot": [56, 58], "tags": {"cut": 5}},
+    "impact": {"size": [44, 44], "pivot": [22, 22], "tags": {"hit": 3, "parry": 3}},
+    "ninjaStar": {"size": [20, 20], "pivot": [10, 10], "tags": {"spin": 4}},
+    "heart": {"size": [13, 12], "pivot": [0, 0], "tags": {"full": 1, "half": 1, "empty": 1}},
+    "hudGem": {"size": [11, 12], "pivot": [0, 0], "tags": {"gem": 1}},
+    "pip": {"size": [7, 7], "pivot": [3, 3], "tags": {"full": 1, "empty": 1, "broken": 1}},
+    "slot": {"size": [25, 25], "pivot": [0, 0], "tags": {"off": 3, "on": 3}}
   }
 }
