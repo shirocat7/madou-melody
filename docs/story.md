@@ -9,8 +9,10 @@ Work in progress, as of 1 January 2027. Undecided points are listed at the end.
 - **Stars:** Mahou power comes from a star, which a person absorbs to use its power. When a Mahou Girl gives up her power or dies, her star leaves her.
 - **Melody's power:** she is the only one who can absorb more than one star. This is why she can transform into Ninja, Valkyrie, Iron Maiden and others. She only has Yoru's power because Yoru is gone.
 - **Leader:** being this strong made Melody the de facto leader of the group.
-- **Xiao Xiao:** a blood witch and Melody's former teammate.
-- **Madam Evil:** the villain. She has kidnapped the Mahou Girls; only Melody and Xiao Xiao are left.
+- **Xiao Xiao:** a blood witch and Melody's former teammate. Madam Evil already controls her mind and sent her as bait. She acts as if nothing is wrong. Being "almost out of time" is a lie: she pretends her blood powers are draining her health.
+- **Madam Evil:** the villain. She can control minds. She kidnapped the other Mahou Girls to use as bait for Melody, so Melody is the only one still free.
+- **The ultimate star:** it makes a person a complete goddess who can bend and alter reality. Madam Evil wants it so she can create a utopia with herself as goddess empress.
+- **Her plan:** control Melody's mind, make her absorb all the stars, then fuse them into Madam Evil herself.
 
 ## The 40th battle
 
@@ -28,10 +30,14 @@ Work in progress, as of 1 January 2027. Undecided points are listed at the end.
 4. Melody is too shocked to answer in time. Xiao Xiao sighs and leaves.
 5. At bedtime Melody cannot sleep. She puts on her uniform, picks up her wand and goes after Xiao Xiao, hoping she is not too late.
 
+Melody does not know that the meeting is a trap, or that Xiao Xiao is being controlled.
+
 ## Still open
 
 - Whose stars Ninja, Valkyrie and Iron Maiden were, and whether those girls died or gave up their power
 - Whether Melody has a star of her own
-- Why Xiao Xiao is almost out of time
-- What Madam Evil wants with the Mahou Girls
+- When Melody finds out that Xiao Xiao is being controlled
+- Whether mind control only works on someone physically and mentally weakened
+- How a controlled girl is freed
+- What happens to Melody, and to the other girls, when the stars are taken
 - How the ten tutorial levels fit the story
