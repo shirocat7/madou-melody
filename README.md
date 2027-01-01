@@ -4,7 +4,7 @@ As of 1 January 2027, on `main` in [shirocat7/madou-melody](https://github.com/s
 
 ## What it is
 
-A fast 2D action platformer about a magical girl who swaps between three costumes mid-jump and mid-fight. Each costume has one passive and one action, so the skill is in wearing the right one at the right moment. The current build has a tutorial of ten playable levels, and runs in the browser from a single file, `index.html`.
+A fast 2D action platformer about a magical girl who swaps between three costumes mid-jump and mid-fight. Each costume has one passive and one action, so the skill is in wearing the right one at the right moment. The current build has a tutorial of ten playable levels and the three levels of Act 1, and runs in the browser from a single file, `index.html`.
 
 ## Core rules
 
@@ -52,6 +52,8 @@ Down plus jump drops through thin platforms. Keys can be remapped, and touch con
 | Mute | 3 | Patrols the ground; hurts on contact |
 | Crow | 1 | Hovers in jump paths; returns after about 6 seconds |
 | Turret | 4 | Fires shots that can be parried back |
+| Snatcher | 2 | Hangs from the ceiling and drops on whoever is below; the shield does not cover above. Act 1 |
+| Warden | 6 | Its shield stops everything from the front: parry its shove, or jump over and hit its back. Act 1 |
 | Brute (boss) | 18 | Armoured until its hammer swing is parried, then open for 1.5 seconds; beating it opens the gate to the goal |
 
 ## Tutorial
@@ -69,9 +71,21 @@ Down plus jump drops through thin platforms. Keys can be remapped, and touch con
 | 9. Dam Break | Rising water, with fast and slow ways past obstacles |
 | 10. The Broken Gate | A short test from each level, then the Brute between two switching beams |
 
+## Act 1: The Bait
+
+| Level | What it is about |
+|---|---|
+| 1. After Hours | Melody's school: Snatchers in low corridors and on a stairwell |
+| 2. Red Thread | Rooftops: Xiao Xiao's blood bridges, which fade behind Melody, with slower low routes |
+| 3. Unread | The group's empty hideout: Wardens, and the chat messages Melody muted. Ends in an empty arena kept for the Collector |
+
+Xiao Xiao appears as a dark red silhouette ahead of Melody. Captions never stop play.
+
 Every level is open from the start, from **Levels** on the title and pause screens. The game keeps the best time and most gems for each level, and tracks the longest hit chain and falls in each run.
 
 Levels are data in `LEVELS` in `index.html`; the comment above it explains the format. The first test level is kept there as `prototype`, out of the menu. Add `#prototype` to the address to open it.
+
+`node tools/solve.mjs <level id> --map` prints a level's map and looks for a run that clears it without being hit, in the game's real rules. It needs only Node.
 
 ## Look and sound
 
@@ -92,6 +106,8 @@ Sprites are Aseprite files in `art/src`. Edit one, run `npm run art`, and the ga
 ## Status
 
 - **Checked for the tutorial levels:** a scripted run finishes all ten levels in the real rules, enemies and boss included, without being hit. The prototype plays exactly as before. Nobody has played the levels by hand yet, so difficulty and pacing are untested.
+- **Checked for Act 1:** a scripted run clears each level without being hit, also in the running game, and each can be cleared without Ninja. Nobody has played them by hand.
+- **Act 1 still to do:** the Collector, and real art for the Snatcher, Warden, Xiao Xiao, blood bridges and buildings, which are placeholders drawn in code.
 - **Art still to do:** the Mute, spikes, crystal and gate are early art. The train carriages are drawn in code, not in Aseprite. The title, menu buttons and the page below the game are still normal web page text.
 - **Checked since the art update:** each costume move, enemy and effect in the running game, the school uniform and wand, and the win screen. The only rule added since then is the school uniform.
 - **Checked with scripted runs before the art update:** a full start-to-finish run, costume rules, gaps, climbs, the crow pit, beams, the boss, and the parry against mashing and constant blocking.

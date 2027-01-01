@@ -25,6 +25,7 @@ const runOf=n=>{const r=[];for(;n.par;n=n.par)r.push(n.in);return r.reverse()};
 function stage(start,target,done){const d=field(...target);const cost=s=>{const p=s.p,x=Math.floor(p.x/T),y=Math.min(H-1,Math.max(0,Math.floor((p.y-6)/T)));let v=d[y*W+x];if(v>=1e6)v=d[Math.max(0,y-1)*W+x];if(v>=1e6)v=500;
     const k=s.rooms.indexOf(1);if(k>=0)v=v*.1+60+s.en.reduce((n,e)=>n+(e.room===k&&e.dead<=0?e.hp*8+Math.hypot(e.x-p.x,e.y-p.y)/T*.5:0),0);
     if(s.shut&&sim.LV.boss)for(const e of s.en)if(e.k==='brute'&&e.dead<=0)v+=e.hp*6-(e.stun>0?4:0);
+    v+=200*s.rooms.filter(r=>r===0).length; // going into a closed room is progress, even though its score starts higher
     return v-(p.rip>0?1.5:0)+(p.ground?0:.3)+(s.hurt||0)*3};
   let B=[start],best=1e9,stuck=0;
   for(let depth=0;depth<1500;depth++){if((Date.now()-t0)/1000>secs)return {fail:'out of time',at:B[0]};
