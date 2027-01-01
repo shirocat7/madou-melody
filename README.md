@@ -86,7 +86,7 @@ Sprites are Aseprite files in `art/src`. Edit one, run `npm run art`, and the ga
 ## Status
 
 - **Art still to do:** the Mute, spikes, crystal and gate are early art. The title, menu buttons and the page below the game are still normal web page text.
-- **Checked since the art update:** each costume move, enemy and effect in the running game, and the win screen. The rules code is the same as before.
+- **Checked since the art update:** each costume move, enemy and effect in the running game, the school uniform and wand, and the win screen. The only rule added since then is the school uniform.
 - **Checked with scripted runs before the art update:** a full start-to-finish run, costume rules, gaps, climbs, the crow pit, beams, the boss, and the parry against mashing and constant blocking.
 - **Not checked yet:** a full start-to-finish playthrough by a person, how the new parry feels, and gamepad and touch controls.
 - **Removed in the redesign:** dash, double jump, three-hit combo and downward bounce.
