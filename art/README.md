@@ -41,7 +41,7 @@ The game builds ground from layers: `soil` (or `deep` two tiles in from any open
 
 ## City background
 
-`sky` and the three `city` skylines repeat sideways (every 320 and 640 px), so their left and right edges must match. Each skyline scrolls at its own speed, and the game fills below it with its wall colour. Keep them without dark outlines so the heroine and enemies stand out.
+`sky` and the three `city` skylines repeat sideways (every 320 and 640 px), so their left and right edges must match. Each skyline scrolls at its own speed, and the game fills below it with its wall colour. Keep them dark, still and without outlines or bright lights, so the heroine and enemies stand out.
 
 `gem` is the pickup, `lamp` is the checkpoint (`off`, then `on` once reached) and `goal` is the exit.
 

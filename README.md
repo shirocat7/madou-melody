@@ -67,7 +67,7 @@ There are 31 gems to collect. The game tracks time, longest hit chain and falls.
 
 ## Look and sound
 
-Pixel art: a neon city at night behind grassy earth, with street lamps as checkpoints, gems to collect and a glowing archway as the goal. The music theme was dropped from the visuals on 1 January 2027. Each costume has its own colour (teal, crimson, steel blue) and its own music layer, which changes on swap.
+Pixel art: a dark, quiet city at night behind grassy earth, with street lamps as checkpoints, gems to collect and a glowing archway as the goal. The music theme was dropped from the visuals on 1 January 2027. Each costume has its own colour (teal, crimson, steel blue) and its own music layer, which changes on swap.
 
 ## Status
 
