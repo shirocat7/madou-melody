@@ -24,7 +24,7 @@
     "crowLight":"#8d97e0", "crowDark":"#3e3f88", "brute":"#7d5aa8", "bruteDark":"#573e82"
   },
   "sprites": {
-    "heroine": {"group": "girl", "size": [64, 56], "pivot": [39, 52], "hitbox": [12, 28], "grounded": ["idle", "idleBlink", "land"], "tags": {"idle": 12, "idleBlink": 12, "run": 8, "jump": 2, "apex": 1, "fall": 4, "land": 2, "hurt": 4}},
+    "heroine": {"group": "girl", "size": [64, 56], "pivot": [39, 52], "hitbox": [12, 28], "grounded": ["idle", "idleBlink", "land", "wand"], "tags": {"idle": 12, "idleBlink": 12, "run": 8, "jump": 2, "apex": 1, "fall": 4, "land": 2, "hurt": 4, "wand": 4, "wandAir": 2}},
     "mute": {"size": [40, 36], "pivot": [20, 33], "hitbox": [22, 20], "grounded": ["walk", "hurt"], "tags": {"walk": 6, "hurt": 1}},
     "tiles": {"size": [20, 20], "pivot": [0, 0], "tags": {"soil": 6, "deep": 6, "join": 4, "nub": 4, "left": 2, "right": 2, "bottom": 2, "grass": 4, "endL": 1, "endR": 1, "tuft": 4, "ledge": 4, "spikes": 1, "crystal": 1, "gate": 1}},
     "ninja": {"group": "girl", "size": [96, 72], "pivot": [53, 62], "hitbox": [12, 28], "grounded": ["idle", "idleBlink", "land"], "tags": {"idle": 12, "idleBlink": 12, "run": 8, "jump": 2, "apex": 1, "fall": 4, "land": 2, "hurt": 4, "throw": 3, "throwAir": 3, "slide": 2}},
