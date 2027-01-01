@@ -48,8 +48,8 @@ Down plus jump drops through thin platforms. Keys can be remapped, and touch con
 | Enemy | Health | Behaviour |
 |---|---|---|
 | Mute | 3 | Patrols the ground; hurts on contact |
-| Bell | 1 | Hovers in jump paths; returns after about 6 seconds |
-| Horn | 4 | Fires shots that can be parried back |
+| Crow | 1 | Hovers in jump paths; returns after about 6 seconds |
+| Turret | 4 | Fires shots that can be parried back |
 | Brute (boss) | 18 | Armoured until its hammer swing is parried, then open for 1.5 seconds; beating it opens the gate to the goal |
 
 ## Level flow
@@ -57,8 +57,8 @@ Down plus jump drops through thin platforms. Keys can be remapped, and touch con
 1. Basic movement and jumping
 2. A long gap that needs Ninja's speed, then a wall-jump shaft
 3. Mutes and a crystal wall for Valkyrie
-4. A pit with bells to clear using stars
-5. A horn to parry and beams to walk through as Iron Maiden
+4. A pit with crows to clear using stars
+5. A turret to parry and beams to walk through as Iron Maiden
 6. Beam gaps: jump as Ninja, swap, then shield in mid-air
 7. A climb that mixes wall jumps with breaking crystal
 8. The Brute, then the goal
@@ -67,11 +67,11 @@ There are 31 gems to collect. The game tracks time, longest hit chain and falls.
 
 ## Look and sound
 
-Pixel art: a city at sunset behind grassy earth, with street lamps as checkpoints, gems to collect and a glowing archway as the goal. The music theme was dropped from the visuals on 1 January 2027. Each costume has its own colour (teal, crimson, steel blue) and its own music layer, which changes on swap.
+Pixel art: a neon city at night behind grassy earth, with street lamps as checkpoints, gems to collect and a glowing archway as the goal. The music theme was dropped from the visuals on 1 January 2027. Each costume has its own colour (teal, crimson, steel blue) and its own music layer, which changes on swap.
 
 ## Status
 
-- **Checked with scripted runs:** a full start-to-finish run, costume rules, gaps, climbs, the bell pit, beams, the boss, and the parry against mashing and constant blocking.
+- **Checked with scripted runs:** a full start-to-finish run, costume rules, gaps, climbs, the crow pit, beams, the boss, and the parry against mashing and constant blocking.
 - **Not checked yet:** a full start-to-finish playthrough by a person, how the new parry feels, and gamepad and touch controls.
 - **Removed in the redesign:** dash, double jump, three-hit combo and downward bounce.
 - **Known issue:** swapping cancels the greatsword's recovery, which allows much faster swings.

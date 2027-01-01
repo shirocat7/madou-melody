@@ -41,13 +41,21 @@ The game builds ground from layers: `soil` (or `deep` two tiles in from any open
 
 ## City background
 
-`sky` and the three `city` skylines repeat sideways (every 64 and 640 px), so their left and right edges must match. Each skyline scrolls at its own speed, and the game fills below it with its wall colour. Keep them without dark outlines so the heroine and enemies stand out.
+`sky` and the three `city` skylines repeat sideways (every 320 and 640 px), so their left and right edges must match. Each skyline scrolls at its own speed, and the game fills below it with its wall colour. Keep them without dark outlines so the heroine and enemies stand out.
 
 `gem` is the pickup, `lamp` is the checkpoint (`off`, then `on` once reached) and `goal` is the exit.
 
+The second frame of each skyline is the same city with some neon and beacons dimmed.
+
+## Enemies
+
+`crow`, `turret`, `brute` and `mute` face right. The code still calls the crow `bell` and the turret `horn`. The turret's `charge` frames cover the last 0.5 s before a shot. The brute's `wind` covers the 0.55 s before his hammer lands and `slam` starts as it does, so keep those lengths if you redraw them.
+
+The game adds a thin pale edge around the heroine and enemies so their dark outlines show up at night. Do not draw it into the sprites.
+
 ## Still placeholders
 
-`mute`, and the spikes, crystal and gate in `tiles`, are test art from before the style was chosen. The other enemies and the effects are still vector.
+The Mute, spikes, crystal and gate are early art. Slashes, sparks, rings, the ninja star and the on-screen display are still vector.
 
 ## Scripts that draw
 

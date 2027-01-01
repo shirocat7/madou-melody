@@ -6,7 +6,7 @@
     "art": "node tools/build.mjs",
     "art:check": "node tools/build.mjs --check",
     "art:watch": "node tools/build.mjs --watch",
-    "art:draw": "node tools/draw/mute.mjs && node tools/draw/tiles.mjs && node tools/draw/city.mjs"
+    "art:draw": "node tools/draw/mute.mjs && node tools/draw/tiles.mjs && node tools/draw/city.mjs && node tools/draw/enemies.mjs"
   },
   "engines": { "node": ">=22.2" }
 }
