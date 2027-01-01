@@ -31,7 +31,7 @@ Needs [Node.js](https://nodejs.org) 22.2 or newer. There is nothing to install w
 
 | Tag | Used for |
 |---|---|
-| `wand`, `wandAir` | School uniform: wand held up. The game adds the flashing |
+| `wand`, `wandAir` | School uniform: wand held up. The game adds the shine, on the uniform's own colours only |
 | `throw`, `throwAir`, `slide` | Ninja: star throw, wall slide |
 | `swing`, `swingAir` | Valkyrie: frames follow the swing's own timer, so their lengths should still add up to 0.5 s. It can hit from 0.10 to 0.23 s |
 | `guard`, `guardRun`, `guardAir`, `parry`, `break` | Iron Maiden: shield up, parry, shield breaking |

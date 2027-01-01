@@ -21,7 +21,7 @@ A fast 2D action platformer about a magical girl who swaps between three costume
 | Valkyrie | Attack | 50% more damage | Greatsword: one slow, wide swing, 3 damage with the passive; the only thing that breaks crystal |
 | Iron Maiden | Defense | Takes half damage | Shield: hold to block from the front and to pass through energy beams; raise it within 0.16 s of impact to parry |
 
-She starts the level, and every respawn, in her **school uniform**, with normal speed and damage. Hold action and she stands still, raises a wand and flashes; let go and she becomes a random costume. Getting hit or pausing cancels it. A costume key still picks a costume directly, and next costume goes to Ninja first. She cannot swap back to the uniform.
+She starts the level, and every respawn, in her **school uniform**, with normal speed and damage. Hold action and she stands still, raises a wand while her uniform shines; let go and she becomes a random costume. Getting hit or pausing cancels it. A costume key still picks a costume directly, and next costume goes to Ninja first. She cannot swap back to the uniform.
 
 Health is five hearts: a normal hit costs one heart, or half a heart as Iron Maiden. Spikes and falls send her back to the checkpoint in any costume.
 

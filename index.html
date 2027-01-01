@@ -359,11 +359,25 @@ function shieldSheet(k){if(!k)return sheet;if(shTint[k])return shTint[k];const q
   const d=g.getImageData(0,0,q.width,q.height),n=h=>parseInt(h.slice(1),16),m=new Map(Object.entries(SHC[k]).map(([a,b])=>[n(a),n(b)]));
   for(let j=0;j<d.data.length;j+=4){const v=m.get(d.data[j]<<16|d.data[j+1]<<8|d.data[j+2]);if(v!=null){d.data[j]=v>>16;d.data[j+1]=v>>8&255;d.data[j+2]=v&255}}
   g.putImageData(d,0,0);return shTint[k]=q}
+// the uniform's cloth only: no skin, hair, eyes or wand
+let cloth=null,glint=null;
+function clothSheet(){if(cloth)return cloth;const W=sheet.width,H=sheet.height,q=document.createElement('canvas');q.width=W;q.height=H;const g=q.getContext('2d');g.drawImage(sheet,0,0);const d=g.getImageData(0,0,W,H),D=d.data,
+    kind=new Map([[0xfffaf3,1],[0xc3c6e2,1],[0x8b8fbb,1],[0x36437a,1],[0x5a6db0,1],[0x252c56,1],[0xe5343f,2],[0xa3213d,2]]),K=new Uint8Array(W*H),seen=new Uint8Array(W*H);
+  for(let n=0;n<W*H;n++)if(D[n*4+3])K[n]=kind.get(D[n*4]<<16|D[n*4+1]<<8|D[n*4+2])||0;
+  for(const a of Object.values(ART.sprites.heroine.anims))for(const [fx,fy,w,h] of a)for(let y=fy;y<fy+h;y++)for(let x=fx;x<fx+w;x++){const n=y*W+x;if(!K[n]||seen[n])continue;const st=[n],got=[];let white=0;seen[n]=1;
+    while(st.length){const m=st.pop();got.push(m);if(K[m]===1)white++;for(const e of [m-1,m+1,m-W,m+W]){const X=e%W,Y=e/W|0;if(X>=fx&&X<fx+w&&Y>=fy&&Y<fy+h&&K[e]&&!seen[e]){seen[e]=1;st.push(e)}}}
+    if(!white||got.length<3)for(const m of got)K[m]=0} // eye highlights, braid tie and wand are not cloth
+  for(let n=0;n<W*H;n++){D[n*4]=D[n*4+1]=D[n*4+2]=255;D[n*4+3]=K[n]&&seen[n]?255:0}
+  g.putImageData(d,0,0);return cloth=q}
+function shine(F,x,y,f,t){const m=clothSheet(),[sx,sy,w,h,ox,oy]=F;if(!glint)glint=document.createElement('canvas');if(glint.width<w||glint.height<h){glint.width=Math.max(w,80);glint.height=Math.max(h,80)}
+  const g=glint.getContext('2d');g.globalCompositeOperation='source-over';g.clearRect(0,0,glint.width,glint.height);g.fillStyle='#fff6d829';g.fillRect(0,0,w,h);  // soft steady glow
+  if(!calm){const p=Math.floor((t%1.05)/.8*(w+h*.6+16))-8;for(let j=0;j<h;j++){const X=p-Math.floor((h-j)*.6);g.fillStyle='#ffe9a399';g.fillRect(X-2,j,9,1);g.fillStyle='#ffffffcc';g.fillRect(X,j,4,1)}} // one glint sweeping across
+  g.globalCompositeOperation='destination-in';g.drawImage(m,sx,sy,w,h,0,0,w,h);
+  c.save();c.imageSmoothingEnabled=false;c.translate(x,y);c.scale(f,1);c.drawImage(glint,0,0,w,h,ox,oy,w,h);c.restore()}
 function spriteGirl(C,A,x,y,f,flat){const p=S.p,[tag,k]=girlPose(A);
-  if(p.wand&&!flat){const w=Math.min(1,p.wT/1.2),n=p.wT*(calm?2:7)+(calm?0:w*p.wT*3),q=Math.floor(n),on=n%1<.5;rim(A[tag][k],x,y,f);blit(A[tag][k],x,y,f,null,sheet);
-    if(on){const a=c.globalAlpha;c.globalAlpha=a*(calm?.35:.9);blit(A[tag][k],x,y,f,q%2?COL[(q>>1)%3]:'#ffffff');c.globalAlpha=a}return}
   if(!flat&&started)rim(A[tag][k],x,y,f);blit(A[tag][k],x,y,f,flat,dyed(C));
-  const sh=C===2&&art(GIRL[2])&&art('shield');if(sh&&(p.gb<=0||tag==='break')){const hot=p.guard&&p.parT>0||tag==='parry',dull=p.guard&&!hot&&p.parCd>0;blit(sh[tag][k],x,y,f,flat,shieldSheet(hot?'hot':dull?'dull':''))}}
+  const sh=C===2&&art(GIRL[2])&&art('shield');if(sh&&(p.gb<=0||tag==='break')){const hot=p.guard&&p.parT>0||tag==='parry',dull=p.guard&&!hot&&p.parCd>0;blit(sh[tag][k],x,y,f,flat,shieldSheet(hot?'hot':dull?'dull':''))}
+  if(p.wand&&!flat)shine(A[tag][k],x,y,f,p.wT)}
 
 /* ───────── pixel text and shapes ───────── */
 const GLY='000000000000005F00000007000700147F147F14242A7F2A12231308646236495620500008070300001C2241000041221C002A1C7F1C2A08083E080800807030000808080808000060600020100804023E5149453E00427F400072494949462141494D331814127F1027454545393C4A49493141211109073649494936464949291E0000140000004034000000081422411414141414004122140802015909063E415D594E7C1211127C7F494949363E414141227F4141413E7F494949417F090909013E414151737F0808087F00417F41002040413F017F081422417F404040407F021C027F7F0408107F3E4141413E7F090909063E4151215E7F09192946264949493203017F01033F4040403F1F2040201F3F4038403F631408146303047804036159494D43007F4141410204081020004141417F04020102044040404040000307080020545478407F284444383844444428384444287F385454541800087E090218A4A49C787F0804047800447D40002040403D007F1028440000417F40007C047804787C080404783844444438FC1824241818242418FC7C08040408485454542404043F44243C4040207C1C2040201C3C4030403C44281028444C9090907C4464544C440008364100000077000000413608000201020402081C2A080808082A1C0804027F020410207F2010',GCH=' !"#$%&\'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~←→↑↓'; // 5x7 font, one byte per column
@@ -400,7 +414,7 @@ const FX={
  heave(p){sq(.9,1.1);noise(.1,.07,500,{to:900})},
  slash(p){sq(1.2,.88);arcs.push({f:p.f,l:.24,m:.24});noise(.16,.24,1500,{to:350});tone(130,.14,'sine',.16,{to:60});shk(1.5)},
  wand(p){an.wd=0;sq(.9,1.1);tone(hz(3),.12,'triangle',.12,{to:hz(10)})},
- transform(p){pop('parry',p.x,p.y-16);ring(p.x,p.y-16,CREAM,62,7,.34);ring(p.x,p.y-16,GOLD,46,4,.28);burst(p.x,p.y-16,18,'#ffe08a',230,{g:0,k:1,l:1.3});[0,7,12,19].forEach((n,j)=>tone(hz(n+3),.3,'triangle',.12,{t:ac?ac.currentTime+j*.05:0}));flash=Math.max(flash,.25)},
+ transform(p){pop('parry',p.x,p.y-16);ring(p.x,p.y-16,CREAM,62,7,.34);ring(p.x,p.y-16,GOLD,46,4,.28);burst(p.x,p.y-16,18,'#ffe08a',230,{g:0,k:1,l:1.3});[0,7,12,19].forEach((n,j)=>tone(hz(n+3),.3,'triangle',.12,{t:ac?ac.currentTime+j*.05:0}))},
  swap(p,c){an.sw=.14;sq(1.16,1.12);ring(p.x,p.y-15,COL[c],38,5,.24);burst(p.x,p.y-15,10,COL[c],170,{g:0,k:1});tone(hz([12,7,3][c]),.16,'triangle',.16);tone(hz([19,12,10][c]),.2,'sine',.12);arcs.length=0},
  guard(p,fresh){fresh?tone(hz(15),.1,'sine',.1):tone(hz(-2),.06,'triangle',.07)},
  dud(p){tone(120,.07,'square',.06)},
@@ -441,7 +455,7 @@ function cosmetics(dt){
   shake*=Math.exp(-14*dt);flash=Math.max(0,flash-dt*4);
   if(!held){an.ph+=p.ground?abs(p.vx)*dt*.088:dt*3;an.idle+=dt;an.lean+=(clamp(p.vx/F.run,-1.6,1.6)*.13*p.f-an.lean)*(1-Math.exp(-14*dt));
     if(p.c===0&&abs(p.vx)>F.run*1.15&&(an.gt=(an.gt||0)+dt)>.05){an.gt=0;ghosts.push({x:p.x,y:p.y,f:p.f,c:p.c,l:.13})}
-    if(p.wand&&(an.wd=(an.wd||0)-dt)<=0){an.wd=.11;const a=rnd(0,2*PI),X=p.x+p.f*14,Y=p.y-42;parts.push({x:X+Math.cos(a)*26,y:Y+Math.sin(a)*26,vx:-Math.cos(a)*80,vy:-Math.sin(a)*80,l:.3,m:.3,c:COL[Math.floor(rnd(0,3))],r:2.4,g:0,k:1});tone(hz(Math.min(24,Math.floor(p.wT*9)+5)),.07,'triangle',.05)} // sparkles drawn into the wand
+    if(p.wand&&(an.wd=(an.wd||0)-dt)<=0){an.wd=.16;const a=-PI/2+p.f*rnd(-.5,1.7),X=p.x+p.f*14,Y=p.y-42;parts.push({x:X+Math.cos(a)*26,y:Y+Math.sin(a)*26,vx:-Math.cos(a)*80,vy:-Math.sin(a)*80,l:.3,m:.3,c:COL[Math.floor(rnd(0,3))],r:2.4,g:0,k:1});tone(hz(Math.min(24,Math.floor(p.wT*9)+5)),.07,'triangle',.05)} // sparkles drawn into the wand
     if(p.slide&&Math.random()<.12)burst(p.x+p.wallD*6,p.y-4,1,CREAM,40,{g:-20})}
   an.ch.forEach((a,c)=>{const ax=p.x-p.f*(c?3:7),ay=p.y-31*an.sy;a[0].x=ax;a[0].y=ay;
     for(let k=1;k<a.length;k++){const q=a[k],vx=(q.x-q.px)*.93,vy=(q.y-q.py)*.93;q.px=q.x;q.py=q.y;q.x+=vx-p.f*(.012+c*.01);q.y+=vy+.021+Math.sin(an.idle*4+k*.8+c)*.006}
@@ -641,7 +655,7 @@ function draw(al,now){
 let titleC=-1,titleT=0;
 function pixHud(t){const p=S.p,z=uiZ(),w=Math.floor(VW/z),NIGHT='#141838',T=hudText;c.save();c.scale(z,z);
   for(let j=0;j<5;j++){const q=p.hp-j*2,low=p.hp<=2&&p.hp>0&&Math.floor(t*4)%2;blit(art('heart')[q>1?'full':q>0?'half':'empty'][0],9+j*14,8-(low&&q>0?1:0))}
-  for(let j=0;j<3;j++){const on=p.c===j||p.wand&&!calm&&Math.floor(p.wT*9)%3===j,x=8+j*29,y=on?24:26;blit(art('slot')[on?'on':'off'][j],x,y);
+  for(let j=0;j<3;j++){const on=p.c===j,x=8+j*29,y=on?24:26;blit(art('slot')[on?'on':'off'][j],x,y);
     const kn=keyName(bind['c'+j],1);if(!touch){const kw=textW(kn)+6;pbox(x+25-kw+2,y+18,kw,11,NIGHT);pbox(x+25-kw+3,y+19,kw-2,9,on?CREAM:'#a9a3c4');T(kn,x+25-kw+5,y+20,{fg:NIGHT})}}
   T(NAME[p.c],9,60,{ol:NIGHT});
   {const kn=touch?'Act':keyName(bind.act),kw=textW(kn)+6;pbox(8,72,kw+2,13,NIGHT);pbox(9,73,kw,11,CREAM);T(kn,12,75,{fg:NIGHT});T(p.wand?'Let go!':DO[p.c],kw+15,75,{ol:NIGHT,fg:p.wand?'#ffd84a':CREAM})}
