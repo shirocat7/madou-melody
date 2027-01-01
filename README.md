@@ -19,7 +19,7 @@ A fast 2D action platformer about a magical girl who swaps between three costume
 |---|---|---|---|
 | Ninja | Speed | Runs 35% faster; wall slide and wall jump | Ninja star: flies straight ahead, 1 damage |
 | Valkyrie | Attack | 50% more damage | Greatsword: one slow, wide swing, 3 damage with the passive; the only thing that breaks crystal |
-| Iron Maiden | Defense | Takes half damage | Shield: hold to block from the front and to pass through noise beams; raise it within 0.16 s of impact to parry |
+| Iron Maiden | Defense | Takes half damage | Shield: hold to block from the front and to pass through energy beams; raise it within 0.16 s of impact to parry |
 
 Health is five hearts: a normal hit costs one heart, or half a heart as Iron Maiden. Spikes and falls send her back to the checkpoint in any costume.
 
@@ -63,11 +63,11 @@ Down plus jump drops through thin platforms. Keys can be remapped, and touch con
 7. A climb that mixes wall jumps with breaking crystal
 8. The Brute, then the goal
 
-There are 31 notes to collect. The game tracks time, longest hit chain and falls.
+There are 31 gems to collect. The game tracks time, longest hit chain and falls.
 
 ## Look and sound
 
-Rose sky, piano-key platforms and a hand-drawn vector style. Each costume has its own colour (teal, crimson, steel blue) and its own music layer, which changes on swap.
+Pixel art: a city at sunset behind grassy earth, with street lamps as checkpoints, gems to collect and a glowing archway as the goal. The music theme was dropped from the visuals on 1 January 2027. Each costume has its own colour (teal, crimson, steel blue) and its own music layer, which changes on swap.
 
 ## Status
 

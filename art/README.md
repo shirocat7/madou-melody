@@ -39,10 +39,16 @@ Needs [Node.js](https://nodejs.org) 22.2 or newer. There is nothing to install w
 
 The game builds ground from layers: `soil` (or `deep` two tiles in from any opening, with `join` and `nub` where the two meet), then `left`, `right` and `bottom` where a side is open, then `grass` with `endL` and `endR` at the ends. `tuft` is drawn one tile above the grass. Each tag's frames are random variants. `ledge` is the drop-through platform: middle, left end, right end, single.
 
+## City background
+
+`sky` and the three `city` skylines repeat sideways (every 64 and 640 px), so their left and right edges must match. Each skyline scrolls at its own speed, and the game fills below it with its wall colour. Keep them without dark outlines so the heroine and enemies stand out.
+
+`gem` is the pickup, `lamp` is the checkpoint (`off`, then `on` once reached) and `goal` is the exit.
+
 ## Still placeholders
 
-`mute`, and the spikes, crystal and gate in `tiles`, are test art from before the style was chosen. The other enemies, the background and the effects are still vector.
+`mute`, and the spikes, crystal and gate in `tiles`, are test art from before the style was chosen. The other enemies and the effects are still vector.
 
 ## Scripts that draw
 
-`npm run art:draw` regenerates the Mute and the tiles from `tools/draw`. It skips any file edited by hand since then. The heroine and her costumes have no script here; edit them in Aseprite.
+`npm run art:draw` regenerates the Mute, the tiles and the city from `tools/draw`. It skips any file edited by hand since then. The heroine and her costumes have no script here; edit them in Aseprite.

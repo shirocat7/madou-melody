@@ -14,7 +14,12 @@
     "plateLight":"#c3d4ee", "plateWhite":"#eef5ff", "valkyrieRose":"#f26a70", "goldBright":"#f7b52c", "goldPale":"#ffe08a",
     "earth":"#8f5740", "earthLight":"#b37a55", "earthDark":"#6f3f38", "earthDeep":"#57313a", "earthDeeper":"#452634",
     "stone":"#a8949a", "stoneLight":"#cdbcbb", "stoneDark":"#7a6570", "grass":"#86a845", "grassLight":"#bcd160",
-    "grassDark":"#557a3c", "wood":"#a8683f", "woodLight":"#d19a5c"
+    "grassDark":"#557a3c", "wood":"#a8683f", "woodLight":"#d19a5c", "sky1":"#ef7f9b", "sky2":"#f58fa0",
+    "sky3":"#fba3a6", "sky4":"#ffb8ad", "sky5":"#ffcdb8", "sky6":"#ffe0c6", "sunGlow":"#ffdcc0",
+    "sunCore":"#fff0d6", "cloud":"#ffd3c6", "cloudShade":"#fbb5b0", "farWall":"#f5a5a8", "farSide":"#ee969f",
+    "farGlow":"#ffd0b4", "farTrim":"#fcb8b3", "midWall":"#e38797", "midSide":"#d4758a", "midGlow":"#ffc9a2",
+    "midTrim":"#f09da3", "nearWall":"#c66580", "nearSide":"#af5374", "nearGlow":"#ffcb8e", "nearTrim":"#d97d90",
+    "signBack":"#8d3f63", "signStar":"#ffb36b", "brick":"#a8556a", "brickDark":"#833c58"
   },
   "sprites": {
     "heroine": {"group": "girl", "size": [64, 56], "pivot": [39, 52], "hitbox": [12, 28], "grounded": ["idle", "idleBlink", "land"], "tags": {"idle": 12, "idleBlink": 12, "run": 8, "jump": 2, "apex": 1, "fall": 4, "land": 2, "hurt": 4}},
@@ -23,6 +28,15 @@
     "ninja": {"group": "girl", "size": [96, 72], "pivot": [53, 62], "hitbox": [12, 28], "grounded": ["idle", "idleBlink", "land"], "tags": {"idle": 12, "idleBlink": 12, "run": 8, "jump": 2, "apex": 1, "fall": 4, "land": 2, "hurt": 4, "throw": 3, "throwAir": 3, "slide": 2}},
     "valkyrie": {"group": "girl", "size": [96, 72], "pivot": [53, 62], "hitbox": [12, 28], "grounded": ["idle", "idleBlink", "land"], "tags": {"idle": 12, "idleBlink": 12, "run": 8, "jump": 2, "apex": 1, "fall": 4, "land": 2, "hurt": 4, "swing": 6, "swingAir": 6}},
     "maiden": {"group": "girl", "size": [96, 72], "pivot": [53, 62], "hitbox": [12, 28], "grounded": ["idle", "idleBlink", "land"], "tags": {"idle": 12, "idleBlink": 12, "run": 8, "jump": 2, "apex": 1, "fall": 4, "land": 2, "hurt": 4, "guard": 2, "guardRun": 8, "guardAir": 1, "parry": 2, "break": 3}},
-    "shield": {"group": "girl", "size": [96, 72], "pivot": [53, 62], "hitbox": [12, 28], "grounded": [], "tags": {"idle": 12, "idleBlink": 12, "run": 8, "jump": 2, "apex": 1, "fall": 4, "land": 2, "hurt": 4, "guard": 2, "guardRun": 8, "guardAir": 1, "parry": 2, "break": 3}}
+    "shield": {"group": "girl", "size": [96, 72], "pivot": [53, 62], "hitbox": [12, 28], "grounded": [], "tags": {"idle": 12, "idleBlink": 12, "run": 8, "jump": 2, "apex": 1, "fall": 4, "land": 2, "hurt": 4, "guard": 2, "guardRun": 8, "guardAir": 1, "parry": 2, "break": 3}},
+    "sky": {"size": [64, 360], "pivot": [0, 0], "tags": {"sky": 1}},
+    "sun": {"size": [136, 136], "pivot": [68, 68], "tags": {"sun": 1}},
+    "cloud": {"size": [112, 30], "pivot": [0, 0], "tags": {"cloud": 3}},
+    "cityFar": {"size": [640, 200], "pivot": [0, 200], "tags": {"city": 1}},
+    "cityMid": {"size": [640, 210], "pivot": [0, 210], "tags": {"city": 1}},
+    "cityNear": {"size": [640, 210], "pivot": [0, 210], "tags": {"city": 1}},
+    "gem": {"size": [18, 18], "pivot": [9, 9], "tags": {"spin": 6}},
+    "lamp": {"size": [40, 64], "pivot": [20, 63], "tags": {"off": 1, "on": 2}},
+    "goal": {"size": [76, 96], "pivot": [38, 95], "tags": {"glow": 2}}
   }
 }

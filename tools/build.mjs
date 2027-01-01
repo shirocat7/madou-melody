@@ -31,7 +31,7 @@ function build(){
   if(errs.length){console.error('Nothing was built.');return false}
   if(has('--check')){console.log('All art matches the spec.');return true}
   // shelf packing, tallest first, 1px gap
-  const AW=512;let x=0,y=0,row=0;const live=rects.filter(r=>r.w&&r.h).sort((a,b)=>b.h-a.h||b.w-a.w);
+  const AW=1024;let x=0,y=0,row=0;const live=rects.filter(r=>r.w&&r.h).sort((a,b)=>b.h-a.h||b.w-a.w);
   for(const r of live){if(x+r.w>AW){x=0;y+=row+1;row=0}r.x=x;r.y=y;x+=r.w+1;row=Math.max(row,r.h)}
   const AH=y+row,sheet=new Uint8ClampedArray(AW*AH*4);
   for(const r of live)for(let j=0;j<r.h;j++){const o=((r.y0+j)*r.sw+r.x0)*4;sheet.set(r.img.subarray(o,o+r.w*4),((r.y+j)*AW+r.x)*4)}
