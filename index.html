@@ -362,7 +362,7 @@ function stepGuide(p,dt){if(!LV.guide)return;const g=S.g={...S.g},L=LV.guide;
   for(let q=L[g.k];q&&g.k<L.length-1;q=L[g.k]){const ok=q.with?p.x>q.with*T:q.until?q.until.some(n=>S.flag[n]):p.x>(q.at[0]-q.near)*T&&p.y<=q.at[1]*T+30;if(!ok)break;g.k++;g.stuck=0;g.show=-1}
   const q=L[g.k];let tx,ty,v=Math.max(250,abs(p.vx)+90);
   if(p.ground)g.ry=p.y;let stand=1;
-  if(S.carry){tx=p.x-120;ty=p.y-96;stand=0} // she follows, and Melody does not notice
+  if(S.carry){tx=p.x-120;ty=p.y-96;stand=0} // she follows unseen: only her feathers show
   else if(q.with){tx=p.x-34;ty=p.y-34;stand=0}
   else if(q.up&&p.y>q.at[1]*T+30&&abs(p.x-q.up*T)<5*T){tx=q.up*T;ty=Math.max(p.y-58,q.top?q.top*T:q.at[1]*T-20);stand=0} // leads the climb
   else{tx=q.at[0]*T;ty=q.at[1]*T;const far=q.back||Math.hypot(tx-p.x,ty-p.y)>NEARBY;
@@ -806,7 +806,7 @@ const shk=n=>{if(!calm)shake=Math.max(shake,n)};
 const VW=640,VH=360;
 function camT(p){return [clamp(p.x+p.f*42+p.vx*.16-VW/2,0,W*T-VW),clamp(cam.ty-VH*.62,0,H*T-VH)]}
 function snapCam(){cam.ty=S.p.y;[cam.x,cam.y]=camT(S.p);cam.ox=cam.x;cam.oy=cam.y}
-function cosmetics(dt){if(S.carry&&S.g&&Math.random()<dt*1.6)parts.push({x:S.g.x+rnd(-20,30),y:S.g.y-rnd(0,30),vx:rnd(-20,10),vy:rnd(10,30),l:1.6,m:1.6,c:'#9a92e6',r:1.6,g:18,k:0}); // black feathers, the only sign of Yoru
+function cosmetics(dt){if(S.carry&&Math.random()<dt*2)parts.push({x:S.p.x+rnd(-60,90)+S.p.vx*rnd(.2,1.2),y:S.p.y-rnd(110,190),vx:rnd(-22,8),vy:rnd(38,60),l:3,m:3,c:'#9a92e6',r:1,g:0,k:2}); // black feathers falling from above, the only sign of Yoru
 
   const p=S.p;cam.ox=cam.x;cam.oy=cam.y;
   if(p.ground||p.slide||p.y>cam.ty||p.y<cam.ty-105)cam.ty=p.ground||p.slide?p.y:p.y>cam.ty?p.y:p.y+105;
@@ -947,7 +947,7 @@ function npcs(t){(LV.npc||[]).forEach((q,k)=>{const n=S.npc[k];if(n?.gone)return
 /* Yoru, placeholder: a violet silhouette with black wings, drawn in code until her design is approved */
 function wings(x,y,t,fly){const u=fly?Math.sin(t*11)*7:Math.sin(t*1.6)*1;for(const s of [-1,1])for(let j=0;j<8;j++){const X=Math.round(x+s*(4+j*3))-1,l=j/7,Y=Math.round(y-27-(fly?l*(9+u):l*-3)-(j<4?j*1.5:6)),h=Math.round((fly?17:22)-j*1.7);c.fillStyle='#9a92e6';c.fillRect(X-(s>0?0:1),Y-1,4,h+2);c.fillStyle='#17132e';c.fillRect(X,Y,3,h)}}
 function yoru(x,y,f,fly,t){const A=art('heroine');wings(x,y,t,fly);if(A)blit(fly?timed(A.apex||A.jump,t):timed(A.idle,t),snap(x),snap(y),f,'#7a70cf');else{c.fillStyle='#7a70cf';c.fillRect(x-5,y-36,10,36)}}
-function guideDraw(t){const g=S.g;if(!g)return;if(S.carry)c.globalAlpha=.3;if(g.held)carried(g.x,g.y-8,1,t);yoru(g.x,g.y-(g.fly?2:0),g.f,g.fly,t);c.globalAlpha=1;
+function guideDraw(t){const g=S.g;if(!g||S.carry&&!scene)return;if(g.held)carried(g.x,g.y-8,1,t);yoru(g.x,g.y-(g.fly?2:0),g.f,g.fly,t);c.globalAlpha=1;
   for(const a of S.ar){const e=S.en[a.i],q=Math.min(1,a.t/.2),Y=e.y-(e.k==='droid'?30:12),n=Math.hypot(e.x-a.x,Y-a.y)||1,ux=(e.x-a.x)/n,uy=(Y-a.y)/n;for(let j=0;j<16;j++){c.fillStyle=j<4?CREAM:'#9a92e6';c.fillRect(Math.round(a.x+ux*(n*q-j*2)),Math.round(a.y+uy*(n*q-j*2)),2,2)}}}
 function newFoe(e,t){const b=(q,x,y,w,h)=>{c.fillStyle=e.hurt>0?CREAM:q;c.fillRect(Math.round(x),Math.round(y),w,h)};
   if(e.k=='snatch'){const up=e.y-e.hy;b('#4d5590',-1,-22-up,2,up+2);const o=e.st===1||e.st===2,g=o?5:0;
@@ -1068,7 +1068,7 @@ function draw(al,now){
     else if(p.rip>0){const q=p.rip/RIPT;c.strokeStyle=INK;c.lineWidth=5;c.beginPath();c.arc(ipx,ipy-15,27,-PI/2,-PI/2+TAU*q);c.stroke();c.strokeStyle=GOLD;c.lineWidth=2.6;c.stroke()} // time left on the stronger hit
     if(p.gb>0||p.gp<GUARD||p.c===2&&p.guard)for(let j=0;j<GUARD;j++){const x=ipx+(j-1)*9,y=ipy-56;if(art('pip')){blit(art('pip')[p.gb>0?'broken':j<p.gp?'full':'empty'][0],snap(x),snap(y));continue}c.fillStyle=INK;ell(x,y,4.4,4.4);c.fill();c.fillStyle=p.gb>0?COL[1]:j<p.gp?PALE[2]:'#6b4a68';ell(x,y,2.9,2.9);c.fill()}
     for(const a of arcs)slashFx(a,ipx,ipy)}
-  for(const q of parts){c.globalAlpha=Math.min(1,q.l/q.m*1.6);c.fillStyle=q.c;if(pix){const x=Math.round(q.x),y=Math.round(q.y),s=Math.max(1,Math.round(q.r*(.5+q.l/q.m*.6)));if(q.k){const n=Math.max(1,Math.round(q.r*1.3*q.l/q.m));c.fillRect(x-n,y,n*2+1,1);c.fillRect(x,y-n,1,n*2+1);if(n>2)c.fillRect(x-1,y-1,3,3)}else c.fillRect(x-(s>>1),y-(s>>1),s,s);continue}if(q.k)star(q.x,q.y,q.r*1.9);else{ell(q.x,q.y,q.r,q.r);c.fill()}}c.globalAlpha=1;
+  for(const q of parts){c.globalAlpha=Math.min(1,q.l/q.m*1.6);c.fillStyle=q.c;if(q.k===2){const x=Math.round(q.x+Math.sin(q.l*3)*9),y=Math.round(q.y);c.fillRect(x-1,y-1,7,4);c.fillStyle='#17132e';c.fillRect(x,y,5,2);continue}if(pix){const x=Math.round(q.x),y=Math.round(q.y),s=Math.max(1,Math.round(q.r*(.5+q.l/q.m*.6)));if(q.k){const n=Math.max(1,Math.round(q.r*1.3*q.l/q.m));c.fillRect(x-n,y,n*2+1,1);c.fillRect(x,y-n,1,n*2+1);if(n>2)c.fillRect(x-1,y-1,3,3)}else c.fillRect(x-(s>>1),y-(s>>1),s,s);continue}if(q.k)star(q.x,q.y,q.r*1.9);else{ell(q.x,q.y,q.r,q.r);c.fill()}}c.globalAlpha=1;
   for(const r of rings){const e=1-r.l/r.m,o=1-(1-e)**3;if(pix){if(calm)c.globalAlpha=.5;pring(r.x,r.y,r.r*o+2,r.w*(1-e)*.8,r.c);c.globalAlpha=1;continue}c.strokeStyle=r.c;c.lineWidth=r.w*(1-e)+.2;ell(r.x,r.y,r.r*o+2,r.r*o+2);c.stroke()}
   if(art('impact'))for(const q of pops){const F=art('impact')[q.tag];blit(F[at(F,(.15-q.l)*1000)],Math.round(q.x),Math.round(q.y))}
   if(LV.water){const y=S.water*T,x0=Math.floor(cx/4)*4;c.fillStyle='#2f6fb8a6';c.fillRect(cx,y+3,VW,Math.max(0,cy+VH-y));c.fillStyle='#9fd6f2';for(let x=x0;x<cx+VW+4;x+=4)c.fillRect(x,Math.round(y+(calm?0:Math.sin(x*.05+t*3)*2)),4,3)}
