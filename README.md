@@ -13,6 +13,12 @@ On the `act-1-redesign` branch, built scene by scene from the author's sketches.
 
 There are no lamps. Her bed is the only checkpoint: out of hearts, she wakes up there, and everything opened or found stays so. A fall costs one heart and puts her back on the last roof she stood on. The heart behind crystal on the ground floor is for later, once Valkyrie is back.
 
+Past the third roof the level goes on: down through a building site, into an underground station, and back up a vent to the elevator she left from. That opens the way over the rooftops to the end.
+
+- **Ninja Hook:** a hurt girl in the station gives it with her star. The gap before the last tower needs it.
+- **Pom:** the old team's mascot, on the third roof, sells five upgrades for gems (`PERKS` in the code). Two can be worn at a time, three with the hidden charm slot. All five cost more than the 20 gems in the level.
+- **Minimap:** always on screen in the top right, also in the connected city. M opens the full map.
+
 ## Test: the connected city
 
 An experiment that joins Act 1's three levels into one looping map (level id `city`, built from their own data). Open it from Levels, or with `#city` at the end of the address.
@@ -72,6 +78,9 @@ Every hit shows a damage number: white on enemies, gold for the stronger hit aft
 | Turret | 4 | Fires shots that can be parried back |
 | Snatcher | 2 | Hangs from the ceiling and drops on whoever is below; the shield does not cover above. Act 1 |
 | Warden | 6 | Its shield stops everything from the front: parry its shove, or jump over and hit its back. Act 1 |
+| Wall Crawler | 2 | Goes up and down a wall, so the wall is not always safe. New Act 1 |
+| Shade | 2 | Stands still and blocks while Melody faces it, comes when she looks away, and can be hit just after she turns back. New Act 1 |
+| Thread Puppet | 3 | Hangs on a red thread and swings at her. A star through the thread drops it. New Act 1 |
 | Brute (boss) | 18 | Armoured until its hammer swing is parried, then open for 1.5 seconds; beating it opens the gate to the goal. Only in the hidden prototype level for now |
 | Android (boss) | 80 | The tutorial's boss. Hovers in phase 1, fights on the ground in phase 2 |
 

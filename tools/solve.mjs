@@ -10,7 +10,7 @@ if(lv.ops)sim.useLevel(lv);
 const W=sim.W,H=sim.H;
 if(arg('map')){const g=[...Array(H)].map((_,y)=>[...Array(W)].map((_,x)=>' #=^%|T~B'[sim.S.map[y*W+x]]));const put=(x,y,ch)=>{x=Math.floor(x);y=Math.floor(y);if(g[y]?.[x]!=null)g[y][x]=ch};
   lv.bridges?.forEach(([a,b,y])=>{for(let x=a;x<=b;x++)put(x,y,'~')});lv.beams?.forEach(([x,a,b])=>{for(let y=a;y<=b;y++)put(x,y,'!')});lv.gems.forEach(([x,y])=>put(x,y,'*'));
-  lv.en.forEach(([k,x,y])=>put(x,k==='snatch'?y:y-.5,{mute:'m',bell:'c',horn:'t',brute:'R',snatch:'S',warden:'W'}[k]));lv.cp.forEach(([x,y],k)=>put(x,y-.5,k));lv.npc?.forEach(q=>put(q.at[0],q.at[1]-.5,'X'));put(lv.goal[0],lv.goal[1]-.5,'G');
+  lv.en.forEach(([k,x,y])=>put(x,k==='snatch'?y:y-.5,{mute:'m',bell:'c',horn:'t',brute:'R',snatch:'S',warden:'W',crawl:'C',puppet:'P',shade:'H'}[k]));lv.cp.forEach(([x,y],k)=>put(x,y-.5,k));lv.npc?.forEach(q=>put(q.at[0],q.at[1]-.5,'X'));put(lv.goal[0],lv.goal[1]-.5,'G');
   console.log('     '+[...Array(W)].map((_,x)=>x%10?' ':Math.floor(x/10)%10).join(''));g.forEach((r,y)=>console.log(String(y).padStart(3)+'  '+r.join('')))}
 const allow=String(arg('costumes','012')).split('').map(Number),BEAM=+arg('beam',400),N=12,secs=+arg('secs',300),t0=Date.now();
 const from=+arg('from',0),to=arg('to')!=null?+arg('to'):null;const begin=()=>{if(arg('flags'))sim.S.flag=Object.fromEntries(arg('flags').split(',').map(f=>[f,1]));if(from||arg('flags')){sim.S.cp=from;sim.respawn()}if(arg('start')){const [x,y]=arg('start').split(',').map(Number),p=sim.S.p;p.x=p.ox=x*T;p.y=p.oy=y*T}};begin();
