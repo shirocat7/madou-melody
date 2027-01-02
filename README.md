@@ -4,7 +4,7 @@ As of 1 January 2027, on `main` in [shirocat7/madou-melody](https://github.com/s
 
 ## What it is
 
-A fast 2D action platformer about a magical girl who swaps between three costumes mid-jump and mid-fight. Each costume has one passive and one action, so the skill is in wearing the right one at the right moment. The current build has a tutorial of ten playable levels and the three levels of Act 1, and runs in the browser from a single file, `index.html`.
+A fast 2D action platformer about a magical girl who swaps between three costumes mid-jump and mid-fight. Each costume has one passive and one action, so the skill is in wearing the right one at the right moment. The current build has the 40th battle (a playtest of the new tutorial, as one long level), the first tutorial of ten levels and the three levels of Act 1, and runs in the browser from a single file, `index.html`.
 
 ## Core rules
 
@@ -55,6 +55,14 @@ Down plus jump drops through thin platforms. Keys can be remapped, and touch con
 | Snatcher | 2 | Hangs from the ceiling and drops on whoever is below; the shield does not cover above. Act 1 |
 | Warden | 6 | Its shield stops everything from the front: parry its shove, or jump over and hit its back. Act 1 |
 | Brute (boss) | 18 | Armoured until its hammer swing is parried, then open for 1.5 seconds; beating it opens the gate to the goal |
+
+## The 40th Battle (playtest)
+
+One long level, **Wake Up**, meant to replace the ten tutorial levels. After an opening scene, Yoru guides Melody while she remembers Ninja, Valkyrie and Iron Maiden one at a time. It ends with a fight against the android in two phases, a run to get it out of the city before it explodes, and a closing scene. She wears only the costumes she has remembered, and always comes back as Ninja once she knows it.
+
+All dialogue, portraits, Yoru, the android and the closing scene are placeholders. The android's numbers are together in `DR` in `index.html`.
+
+**Debug** on the title and pause screens skips to the boss, its second phase or the ending. Those runs do not save a time.
 
 ## Tutorial
 

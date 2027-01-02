@@ -44,7 +44,7 @@ h1,h2,h3{font-family:"Mochiy Pop One","M PLUS Rounded 1c",sans-serif;font-weight
 </style>
 <div id="wrap"><div id="stage">
 <canvas id="cv" tabindex="0" aria-label="Madou Melody game screen"></canvas>
-<div id="ov"><h1 id="ovt">Madou Melody</h1><p id="ovp">One button swaps costume, another acts. Your speed carries through every swap.</p><div class="r"><button class="go" id="play">Play</button><button id="again" hidden>Restart level</button><button id="bLv">Levels</button><button id="bBoss">Debug: skip to boss</button><button id="bBoss2">Debug: boss phase 2</button><button id="bBoss3">Debug: ending</button></div></div>
+<div id="ov"><h1 id="ovt">Madou Melody</h1><p id="ovp">One button swaps costume, another acts. Your speed carries through every swap.</p><div class="r"><button class="go" id="play">Play</button><button id="again" hidden>Restart level</button><button id="bLv">Levels</button><button id="bDbg">Debug</button></div></div>
 <button id="skip" hidden>Skip scene</button>
 <div id="lv" role="dialog" aria-labelledby="lvt" hidden><div class="top"><h2 id="lvt">Levels</h2><button id="lvx">Back</button></div><div id="lvs"></div></div>
 </div><div id="pad"><div id="padL"></div><div id="padR"></div></div></div>
@@ -1208,9 +1208,12 @@ const nextLevel=()=>LV.last?null:MENU[MENU.indexOf(LV)+1]||null;
 function levelsUI(v){$('lv').hidden=!v;if(!v)return;$('lvt').textContent='Levels';
   $('lvs').innerHTML=CHAPTERS.map(q=>`<h3>${q.name}</h3>`+q.levels.map((l,n)=>{const d=done[l.id];return `<button id="l-${l.id}" data-n="${MENU.indexOf(l)}"${l===LV?' class="now"':''}><span>${n+1}. ${l.name}</span><small>${d?`${fmt(d.t)}, ${d.g}/${l.gems.length} gems`:'Not cleared'}</small></button>`}).join('')).join('');
   $('l-'+(LV.hidden?MENU[0]:LV).id).focus({preventScroll:true})}
-$('lvs').onclick=e=>{const b=e.target.closest('button');if(b)play(MENU[b.dataset.n])};
-/* debug: straight to the boss, for playtesting */
-const toBoss=d=>{const l=LEVELS.find(l=>l.boss?.kind==='droid');play(l);endScene();S.seen=1;S.debug=d;S.cp=l.boss.run-(d===3?0:1);respawn();S.flag={...S.flag,close:1,fallen:1,...d===2&&{fight:1}};S.cap=null;snapCam()};$('bBoss').onclick=()=>toBoss(1);$('bBoss2').onclick=()=>toBoss(2);$('bBoss3').onclick=()=>toBoss(3);
+$('lvs').onclick=e=>{const b=e.target.closest('button');if(b)b.dataset.d?toBoss(+b.dataset.d):play(MENU[b.dataset.n])};
+/* debug menu: straight to the boss, for playtesting */
+const toBoss=d=>{const l=LEVELS.find(l=>l.boss?.kind==='droid');play(l);endScene();S.seen=1;S.debug=d;S.cp=l.boss.run-(d===3?0:1);respawn();S.flag={...S.flag,close:1,fallen:1,...d===2&&{fight:1}};S.cap=null;snapCam()};
+const DEBUG=[['Boss','The android, from phase 1'],['Boss phase 2','The android at half health'],['Ending','The run with the android, then the closing scene']]; // toBoss(1), (2), (3)
+function debugUI(){$('lv').hidden=false;$('lvt').textContent='Debug';$('lvs').innerHTML='<h3>Skip to. Times are not saved</h3>'+DEBUG.map(([n,q],k)=>`<button data-d="${k+1}"><span>${n}</span><small>${q}</small></button>`).join('');$('lvs').querySelector('button').focus({preventScroll:true})}
+$('bDbg').onclick=debugUI;
 $('bLv').onclick=()=>levelsUI(true);$('lvx').onclick=()=>{levelsUI(false);$('play').focus({preventScroll:true})};
 function showWin(){if(!S.win)return;const g=S.notes.reduce((a,c)=>a+c,0),b=done[LV.id],nb=!b||S.t<b.t,n=nextLevel();if(!S.debug){done[LV.id]={t:nb?S.t:b.t,g:Math.max(g,b?.g||0)};save('mm-levels',done)}if(n&&!LV.hidden)save('mm-last',{id:n.id});
   setPause(true);$('ovt').textContent=LV.hidden||chapterOf(LV).levels.at(-1)!==LV?'Level clear':LV.last?'Stage clear':`${chapterOf(LV).name.split(':')[0]} clear`;$('ovp').textContent=`${LV.name}. Time ${fmt(S.t)}${S.debug?', started at the boss, not saved':nb?', your best yet':`, best ${fmt(b.t)}`}. Longest chain ${S.best}, gems ${g} of ${NOTES.length}, falls ${S.deaths}.${LV.note?' '+LV.note:''}`;$('play').textContent=n&&!LV.hidden?'Next level':'Levels';$('again').textContent='Play again'}
