@@ -4,7 +4,7 @@ As of 1 January 2027, on `main` in [shirocat7/madou-melody](https://github.com/s
 
 ## What it is
 
-A fast 2D action platformer about a magical girl who swaps between three costumes mid-jump and mid-fight. Each costume has one passive and one action, so the skill is in wearing the right one at the right moment. The current build has the 40th battle (a playtest of the new tutorial, as one long level), the first tutorial of ten levels and the three levels of Act 1, and runs in the browser from a single file, `index.html`.
+A fast 2D action platformer about a magical girl who swaps between three costumes mid-jump and mid-fight. Each costume has one passive and one action, so the skill is in wearing the right one at the right moment. The current build has the tutorial, which is the 40th battle as one long level, and the three levels of Act 1, and runs in the browser from a single file, `index.html`.
 
 ## Core rules
 
@@ -54,30 +54,16 @@ Down plus jump drops through thin platforms. Keys can be remapped, and touch con
 | Turret | 4 | Fires shots that can be parried back |
 | Snatcher | 2 | Hangs from the ceiling and drops on whoever is below; the shield does not cover above. Act 1 |
 | Warden | 6 | Its shield stops everything from the front: parry its shove, or jump over and hit its back. Act 1 |
-| Brute (boss) | 18 | Armoured until its hammer swing is parried, then open for 1.5 seconds; beating it opens the gate to the goal |
+| Brute (boss) | 18 | Armoured until its hammer swing is parried, then open for 1.5 seconds; beating it opens the gate to the goal. Only in the hidden prototype level for now |
+| Android (boss) | 80 | The tutorial's boss. Hovers in phase 1, fights on the ground in phase 2 |
 
-## The 40th Battle (playtest)
+## Tutorial: The 40th Battle
 
-One long level, **Wake Up**, meant to replace the ten tutorial levels. After an opening scene, Yoru guides Melody while she remembers Ninja, Valkyrie and Iron Maiden one at a time. It ends with a fight against the android in two phases, a run to get it out of the city before it explodes, and a closing scene. She wears only the costumes she has remembered, and always comes back as Ninja once she knows it.
+One long level, **Wake Up**. After an opening scene, Yoru guides Melody while she remembers Ninja, Valkyrie and Iron Maiden one at a time. It ends with a fight against the android in two phases, a run to get it out of the city before it explodes, and a closing scene. She wears only the costumes she has remembered, and always comes back as Ninja once she knows it.
 
 All dialogue, portraits, Yoru, the android and the closing scene are placeholders. The android's numbers are together in `DR` in `index.html`.
 
 **Debug** on the title and pause screens skips to the boss, its second phase or the ending. Those runs do not save a time.
-
-## Tutorial
-
-| Level | What it is about |
-|---|---|
-| 1. Edge of Town | Each costume once, then two together |
-| 2. Laundry Lines | Thin ledges and crows, with a high and a low route |
-| 3. The Old Quarry | Crystal walls, a crystal floor and a hidden tunnel |
-| 4. Checkpoint Road | Turrets and parrying |
-| 5. Drainage Tunnels | Beams over spikes under a low ceiling |
-| 6. Clock Tower | A vertical climb: wall jump, swap, smash the crystal |
-| 7. Night Market | Three fights; the gates shut until each room is clear |
-| 8. Last Train | Carriages with sweeping beams between them |
-| 9. Dam Break | Rising water, with fast and slow ways past obstacles |
-| 10. The Broken Gate | A short test from each level, then the Brute between two switching beams |
 
 ## Act 1: The Bait
 
@@ -113,7 +99,7 @@ Sprites are Aseprite files in `art/src`. Edit one, run `npm run art`, and the ga
 
 ## Status
 
-- **Checked for the tutorial levels:** a scripted run finishes all ten levels in the real rules, enemies and boss included, without being hit. The prototype plays exactly as before. Nobody has played the levels by hand yet, so difficulty and pacing are untested.
+- **Checked for the tutorial:** scripted runs clear every section, and a scripted player beats the android in most fights. The author has playtested most of it by hand.
 - **Checked for Act 1:** a scripted run clears each level without being hit, also in the running game, and each can be cleared without Ninja. Nobody has played them by hand.
 - **Act 1 still to do:** the Collector, and real art for the Snatcher, Warden, Xiao Xiao, blood bridges and buildings, which are placeholders drawn in code.
 - **Art still to do:** the Mute, spikes, crystal and gate are early art. The train carriages are drawn in code, not in Aseprite. The title, menu buttons and the page below the game are still normal web page text.
