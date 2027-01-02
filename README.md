@@ -9,7 +9,7 @@ A fast 2D action platformer about a magical girl who swaps between three costume
 
 ## Act 1, new version
 
-On the `act-1-redesign` branch, built scene by scene from the author's sketches. Level id `not-again`. Melody has lost Valkyrie and Iron Maiden, so only Ninja can be worn. So far: her apartment, the elevator ride and the power cut, the climb up the shaft, and two rooftops. The heart behind crystal on the ground floor is for later, once Valkyrie is back.
+On the `act-1-redesign` branch, built scene by scene from the author's sketches. Level id `not-again`. Melody has lost Valkyrie and Iron Maiden, so only Ninja can be worn. So far: her apartment, the elevator ride and the power cut, the climb up the shaft with two timed sparking cables near the top, and two rooftops. The heart behind crystal on the ground floor is for later, once Valkyrie is back.
 
 ## Test: the connected city
 
@@ -58,6 +58,8 @@ Health is five hearts: a normal hit costs one heart, or half a heart as Iron Mai
 | Ninja / Valkyrie / Iron Maiden | U / I / O | A / S / D | LB / Y / RB |
 
 Down plus jump drops through thin platforms. Keys can be remapped, and touch controls appear on touch screens.
+
+Every hit shows a damage number: white on enemies, gold for the stronger hit after a parry, red on Melody. 20 is one heart.
 
 ## Enemies
 
