@@ -7,9 +7,13 @@ As of 1 January 2027, on `main` in [shirocat7/madou-melody](https://github.com/s
 A fast 2D action platformer about a magical girl who swaps between three costumes mid-jump and mid-fight. Each costume has one passive and one action, so the skill is in wearing the right one at the right moment. The current build has the tutorial, which is the 40th battle as one long level, and the three levels of Act 1, and runs in the browser from a single file, `index.html`.
 
 
+## Act 1, new version
+
+On the `act-1-redesign` branch, built scene by scene from the author's sketches. Level id `not-again`. Melody has lost Valkyrie and Iron Maiden, so only Ninja can be worn. So far: her apartment, the elevator ride and the power cut, the climb up the shaft, and two rooftops. The heart behind crystal on the ground floor is for later, once Valkyrie is back.
+
 ## Test: the connected city
 
-On the `connected-city` branch only. An experiment that joins Act 1's three levels into one looping map (level id `city`, built from their own data). Open it from Levels, or with `#city` at the end of the address.
+An experiment that joins Act 1's three levels into one looping map (level id `city`, built from their own data). Open it from Levels, or with `#city` at the end of the address.
 
 - **Ninja Hook**: found deep in the hideout. As Ninja, a second jump press in the air pulls Melody to a ring nearby and throws her up off it. No other costume can use it.
 - **Only reachable with it**: the way back under the school, a hatch up to the rooftops, three extra hearts, and the tower where the test ends.
