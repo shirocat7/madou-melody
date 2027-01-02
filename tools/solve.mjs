@@ -1,6 +1,6 @@
 // Finds a run that clears a level in the real rules, and prints a map. Usage:
 //   node tools/solve.mjs <level id or level.mjs> [--map] [--beam=400] [--costumes=012] [--from=cp] [--to=cp] [--hits] [--out=run.json] [--secs=300]
-// --goto=x,y only walks to that tile, from lamp --from or from --start=x,y. --flags=ribbon,hatch gives her those first (connected city).
+// --goto=x,y only walks to that tile, from lamp --from or from --start=x,y. --flags=hook,hatch gives her those first (connected city).
 // --costumes limits what she may wear (0 Ninja, 1 Valkyrie, 2 Iron Maiden), to prove a route needs one. --hits allows being hit.
 import {writeFileSync} from 'node:fs';
 import {loadSim,findLevel,play} from './sim.mjs';

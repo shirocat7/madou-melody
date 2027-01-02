@@ -11,7 +11,7 @@ A fast 2D action platformer about a magical girl who swaps between three costume
 
 On the `connected-city` branch only. An experiment that joins Act 1's three levels into one looping map (level id `city`, built from their own data). Open it from Levels, or with `#city` at the end of the address.
 
-- **Star Ribbon**: found deep in the hideout. A second jump press in the air pulls Melody to a star hook nearby and throws her up off it, in any costume.
+- **Ninja Hook**: found deep in the hideout. As Ninja, a second jump press in the air pulls Melody to a ring nearby and throws her up off it. No other costume can use it.
 - **Only reachable with it**: the way back under the school, a hatch up to the rooftops, three extra hearts, and the tower where the test ends.
 - **Lamps** save in any order and refill health. Cleared rooms, broken crystal and found items stay that way.
 - **Map**: M, the Back button on a gamepad, or the Map button under the game.
