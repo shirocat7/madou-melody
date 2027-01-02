@@ -6,6 +6,16 @@ As of 1 January 2027, on `main` in [shirocat7/madou-melody](https://github.com/s
 
 A fast 2D action platformer about a magical girl who swaps between three costumes mid-jump and mid-fight. Each costume has one passive and one action, so the skill is in wearing the right one at the right moment. The current build has the tutorial, which is the 40th battle as one long level, and the three levels of Act 1, and runs in the browser from a single file, `index.html`.
 
+
+## Test: the connected city
+
+On the `connected-city` branch only. An experiment that joins Act 1's three levels into one looping map (level id `city`, built from their own data). Open it from Levels, or with `#city` at the end of the address.
+
+- **Star Ribbon**: found deep in the hideout. A second jump press in the air pulls Melody to a star hook nearby and throws her up off it, in any costume.
+- **Only reachable with it**: the way back under the school, a hatch up to the rooftops, three extra hearts, and the tower where the test ends.
+- **Lamps** save in any order and refill health. Cleared rooms, broken crystal and found items stay that way.
+- **Map**: M, the Back button on a gamepad, or the Map button under the game.
+
 ## Core rules
 
 - **Swapping only swaps.** It is instant, has no cooldown and never triggers an action. A held or waiting action press does not carry into the new costume.
