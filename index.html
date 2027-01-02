@@ -44,7 +44,7 @@ h1,h2,h3{font-family:"Mochiy Pop One","M PLUS Rounded 1c",sans-serif;font-weight
 </style>
 <div id="wrap"><div id="stage">
 <canvas id="cv" tabindex="0" aria-label="Madou Melody game screen"></canvas>
-<div id="ov"><h1 id="ovt">Madou Melody</h1><p id="ovp">One button swaps costume, another acts. Your speed carries through every swap.</p><div class="r"><button class="go" id="play">Play</button><button id="again" hidden>Restart level</button><button id="bLv">Levels</button></div></div>
+<div id="ov"><h1 id="ovt">Madou Melody</h1><p id="ovp">One button swaps costume, another acts. Your speed carries through every swap.</p><div class="r"><button class="go" id="play">Play</button><button id="again" hidden>Restart level</button><button id="bLv">Levels</button><button id="bBoss">Debug: skip to boss</button></div></div>
 <button id="skip" hidden>Skip scene</button>
 <div id="lv" role="dialog" aria-labelledby="lvt" hidden><div class="top"><h2 id="lvt">Levels</h2><button id="lvx">Back</button></div><div id="lvs"></div></div>
 </div><div id="pad"><div id="padL"></div><div id="padR"></div></div></div>
@@ -108,6 +108,7 @@ const PW=12,PH=28;
    beats: [{zone:[x0,y0,x1,y1],wait,flag,lines}] set a flag and show captions once she has spent wait seconds in a zone. A hint can end in {on,off}: flags that show or hide it.
    guide: the places Yoru leads to, in order, never more than NEARBY from Melody. {at,near,until:[flags]}; up: the middle of a shaft she flies up, no higher than row top; back: keeps behind her; {with:x}: flies beside her until x. show {zone,wait,path}: repeats a move for a player who is stuck. arrows: numbers of the enemies she shoots.
    end: the flag after which the level is won, once its captions are over. intro: plays the opening scene. draft: marks dialogue as placeholder.
+   fallen: [x,y,facing,colour] girls lying hurt, scenery only. note: extra words on the clear screen. boss.kind 'droid': the android; y its floor, lo and hi how far it may fly.
    boss: where the Brute wakes, the gate it opens and the one that shuts behind her. water: rise in tiles/s and its level at each checkpoint. */
 /* Stage 1 dialogue. ALL PLACEHOLDER: Yoru's personality is not decided. Change the words here, nothing else depends on them */
 const TALK1={run:[['Melody','It is close. Stay behind me.'],['Yoru','Melody, wait. It is too quiet.']],
@@ -117,12 +118,13 @@ const TALK1={run:[['Melody','It is close. Stay behind me.'],['Yoru','Melody, wai
  valk:[['Melody','The greatsword. I remember.']],gap2:[['Yoru','Fast for the gaps. Strong for the crystal.']],floor:[['Yoru','There is a way down. Break the floor.']],
  lid:[['Yoru','Climb first. Switch at the top, then strike.']],beam:[['Yoru','Stop. That beam will burn you.'],['Yoru','You have one form left. Switch to it.']],maiden:[['Melody','The shield. I kept you all safe with it.']],
  shot:[['Yoru','Raise it just as the shot lands.']],leap:[['Yoru','Jump fast. Switch before you reach it.']],
- end:[['Melody','We are close. I can hear them.'],['Yoru','All three forms. You are ready.'],['Melody','Stay behind me.']]};
+ end:[['Melody','We are close. I can hear them.'],['Yoru','All three forms. You are ready.'],['Melody','Stay behind me.']],
+ fallen:[['Melody','No. Everyone...'],['Yoru','They are hurt, but alive.'],['Melody','Then it is our turn.']],fight:[['Yoru','Its rockets. Send them back.']],half:[['Yoru','It is still standing.']]};
 const LEVELS=[
  // The 40th battle, stage 1: the tutorial redesign, for playtesting
- {id:'stage-1',name:'Wake Up',ch:2,w:408,h:46,draft:1,intro:1,last:1,flare:1,end:'close',
+ {id:'stage-1',name:'Wake Up',ch:2,w:448,h:46,draft:1,intro:1,last:1,flare:1,end:'half',note:'Boss phase 1 ends here for now.',
  kit:{wand:0,only:[0],needs:'gap',learn:{1:{flag:'view',cp:5,first:'valk',lines:TALK1.valk},2:{flag:'beam',cp:10,first:'maiden',lines:TALK1.maiden}}},
- ops:[[0,40,407,45,8],[0,34,21,39,8],[22,36,24,39,8],[25,34,32,39,8],[33,38,40,39,8],[41,34,54,39,8],[0,0,0,33,8],
+ ops:[[0,40,447,45,8],[0,34,21,39,8],[22,36,24,39,8],[25,34,32,39,8],[33,38,40,39,8],[41,34,54,39,8],[0,0,0,33,8],
   [12,33,13,33,8],[17,32,18,33,8],[33,36,33,36,2],
   [49,20,50,30,8],[55,28,69,39,8],[64,10,65,24,8],[70,18,96,39,8],[87,9,93,14,8],
   [97,27,102,27,3],[97,28,102,39,8],[103,18,108,39,8],[109,27,114,27,3],[109,28,114,39,8],[115,18,121,39,8],
@@ -133,22 +135,23 @@ const LEVELS=[
   [241,0,242,23,8],[243,15,246,16,4],[247,15,261,39,8],                              // climb as Ninja, break the lid as Valkyrie
   [262,23,267,23,3],[262,24,267,39,8],[268,15,283,39,8],[274,0,275,11,8],[274,12,275,14,4],[284,23,291,23,3],[284,24,291,39,8],[292,15,331,39,8],
   [332,23,338,23,3],[332,24,338,39,8],[339,15,365,39,8],[350,0,351,11,8],[350,12,351,14,4], // a jump through a beam, a crystal door
-  [366,23,373,23,3],[366,24,373,39,8],[374,15,407,39,8],[407,0,407,14,8]],                 // a gap for Ninja, then the closed fight
+  [366,23,373,23,3],[366,24,373,39,8],[374,15,447,39,8],[444,0,447,14,8]],                 // a gap for Ninja, then the closed fight, the fallen girls and the android's arena
+ boss:{kind:'droid',from:414,shut:[412,0,14],y:15,lo:414.5,hi:442.5},fallen:[[402.5,15,1,'#4d5590'],[405,15,-1,'#8c1735'],[407.6,15,1,'#5f5a9c']],
  beams:[[305.5,0,14],[335.5,0,22]],rooms:[[381,396,0,14]],
- cp:[[3,34],[44,34],[74,18],[118,18],[141,12],[175,15],[198,15],[215,27],[250,15],[296,15],[310,15],[343,15],[377,15]],goal:[403,15],
+ cp:[[3,34],[44,34],[74,18],[118,18],[141,12],[175,15],[198,15],[215,27],[250,15],[296,15],[310,15],[343,15],[377,15],[410,15]],goal:[440,15],
  en:[['bell',81,17.5],['bell',90,17.5],['bell',99.8,15.7],['bell',111.8,15.5],['bell',133.1,17.5],['bell',149.8,10],['bell',158,14.5],['bell',161,14.5],
   ['mute',181,15],['mute',225,27],['bell',229,25.5],['mute',233,27],['mute',257,15],['bell',265,12.5],['mute',279,15],
-  ['horn',328,15],['mute',356,15],['horn',363,15],['mute',386,15],['bell',389,12.5],['horn',393,15]],
+  ['horn',328,15],['mute',356,15],['horn',363,15],['mute',386,15],['bell',389,12.5],['horn',393,15],['droid',436,11.9]],
  gems:[[17.5,30],[37.5,31.5],[52.5,24],[67.5,15],[105.5,16.5],[125.5,15.2],[135.5,9],[150,12.6],[191,11.5],[214.5,21],[229,23.5],[244.5,19.5],[288,11.5],[335.5,11],[370,11.5]],
  hint:[[6,29.5,'{left} {right} to move'],[12.5,28.5,'{jump} to jump'],[29.5,31.4,'Hold {act}, then let go',{on:'gap',off:'know'}],[45.5,30.4,'Hold toward a wall, then {jump}',{on:'wall',off:'up'}],[84.5,13.6,'{act} to throw a star'],[166.5,10.4,'{c1} to switch to Valkyrie',{on:'view',off:'valk'}],[166.5,10.4,'{act} to swing the greatsword',{on:'valk',off:'broke'}],[184,10.4,'{c0} to switch back to Ninja',{on:'gap2',off:'over'}],[301,10.4,'{c2} to switch to Iron Maiden',{on:'beam',off:'maiden'}],[301,10.4,'Hold {act} and walk through',{on:'maiden',off:'through'}],[318,10.4,'{act} just before the shot lands',{on:'shot',off:'leap'}]],
  beats:[{zone:[33,36.5,41,40],flag:'gap',lines:TALK1.gap},{zone:[28,30,33.5,35],wait:3.5,flag:'gap',lines:TALK1.gap},{zone:[46,28,55,35],flag:'wall',lines:TALK1.wall},{zone:[55,20,62,29],flag:'up'},{zone:[83.5,10,88,19],flag:'crow',lines:TALK1.crow},{zone:[163,5,171,16],flag:'view',lines:TALK1.view},
-  {zone:[172,5,186,16],flag:'broke'},{zone:[181,5,187,16],flag:'gap2',lines:TALK1.gap2},{zone:[195,5,202,16],flag:'over'},{zone:[206,5,217,16],flag:'floor',lines:TALK1.floor},{zone:[241,20,247,28],flag:'lid',lines:TALK1.lid},{zone:[299,0,305.5,16],flag:'beam',lines:TALK1.beam},{zone:[306,0,314,16],flag:'through'},{zone:[313,0,328,16],flag:'shot',lines:TALK1.shot},{zone:[328.5,0,332.5,16],flag:'leap',lines:TALK1.leap},{zone:[399,0,407,16],flag:'close',lines:TALK1.end}],
+  {zone:[172,5,186,16],flag:'broke'},{zone:[181,5,187,16],flag:'gap2',lines:TALK1.gap2},{zone:[195,5,202,16],flag:'over'},{zone:[206,5,217,16],flag:'floor',lines:TALK1.floor},{zone:[241,20,247,28],flag:'lid',lines:TALK1.lid},{zone:[299,0,305.5,16],flag:'beam',lines:TALK1.beam},{zone:[306,0,314,16],flag:'through'},{zone:[313,0,328,16],flag:'shot',lines:TALK1.shot},{zone:[328.5,0,332.5,16],flag:'leap',lines:TALK1.leap},{zone:[398,0,401.5,16],flag:'close',lines:TALK1.end},{zone:[402,0,409,16],flag:'fallen',lines:TALK1.fallen},{zone:[414,0,444,16],flag:'fight',lines:TALK1.fight}],
  guide:[{at:[5.4,34],near:1.6},{at:[28,34],near:3},{at:[43,34],near:3,until:['gap','know']},{at:[30,34],until:['know']},{at:[47,34],near:3},
   {at:[57.5,28],near:2,up:53,show:{zone:[46,28,55,35],wait:8,path:[[53.8,33.9],[54.6,31.6],[51.4,30],[54.6,28.4],[51.4,26.8],[56,27]]}},
   {at:[62,28],near:3},{at:[72.5,18],near:2,up:68,show:{zone:[63,15,70,29],wait:8,path:[[68.8,27.9],[69.6,25.6],[66.4,23.8],[69.6,22],[66.4,20.2],[69.6,18.4],[66.4,16.8],[71,17]]}},
   {at:[78,18],near:2},{at:[120,18],near:3,back:1},{with:162},{at:[168,15],near:-5},{at:[185.5,15],near:2},{at:[200,15],near:2},{at:[211,15],near:1},{at:[238,27],near:3},
   {at:[249,15],near:2,up:245,top:19,show:{zone:[241,16,247,28],wait:10,path:[[245.8,26.9],[246.6,24.6],[243.4,22.8],[246.6,21],[243.4,19.6]]}},
-  {at:[253,15],near:2},{with:298},{at:[303,15],near:-3.5},{at:[312,15],near:2},{at:[329,15],near:2,back:1},{at:[341,15],near:2},{with:398},{at:[402,15],near:-9}],
+  {at:[253,15],near:2},{with:298},{at:[303,15],near:-3.5},{at:[312,15],near:2},{at:[329,15],near:2,back:1},{at:[341,15],near:2},{with:398},{at:[408,15],near:1},{with:999}],
  arrows:[0]},
  {id:'edge-of-town',name:'Edge of Town',w:122,h:24,
   ops:[[0,18,19,23],[20,16,29,23],[30,14,40,23],[41,22,44,22,3],[41,23,44,23],[45,14,55,23],[56,22,63,22,3],[56,23,63,23],[64,14,76,23],[70,0,72,10],[70,11,72,13,4],[77,18,102,23],[103,22,110,22,3],[103,23,110,23],[111,18,121,23],[115,0,116,14],[115,15,116,17,4],[0,0,0,17],[121,0,121,17]],
@@ -309,8 +312,11 @@ let LV=MENU[0],W,H,CP,GOAL,BEAMS,NOTES,HINT;
 function buildMap(){const m=new Uint8Array(W*H);for(const [x0,y0,x1,y1,t=1] of LV.ops)for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)m[y*W+x]=t;return m}
 const inRoom=x=>(LV.rooms||[]).findIndex(([a,b])=>x>a*T&&x<(b+1)*T);
 const enY=(k,y)=>y*T+(k=='snatch'?ES.snatch[1]:0); // Snatchers are placed by their ceiling
-const makeEn=()=>LV.en.map(([k,x,y],i)=>({k,i,room:inRoom(x*T),x:x*T,y:enY(k,y),ox:x*T,oy:enY(k,y),hx:x*T,hy:enY(k,y),vx:k=='mute'?-34:0,d:-1,hp:{mute:3,bell:1,horn:4,brute:18,snatch:2,warden:6}[k],hurt:0,stun:0,t:0,st:0,dead:0,hit:0}));
-const ES={mute:[22,20],bell:[24,24],horn:[26,34],brute:[40,56],snatch:[24,22],warden:[28,44]};
+const makeEn=()=>LV.en.map(([k,x,y],i)=>({k,i,room:inRoom(x*T),x:x*T,y:enY(k,y),ox:x*T,oy:enY(k,y),hx:x*T,hy:enY(k,y),vx:k=='mute'?-34:0,d:-1,hp:{mute:3,bell:1,horn:4,brute:18,snatch:2,warden:6,droid:DR.hp}[k],hurt:0,stun:0,t:0,st:0,dead:0,hit:0,...k=='droid'&&{d:-1,clk:0,last:0,n:0,ya:0,over:0,rx:0,sd:1+Math.floor(Math.random()*2e9)}}));
+const ES={mute:[22,20],bell:[24,24],horn:[26,34],brute:[40,56],snatch:[24,22],warden:[28,44],droid:[46,60]};
+/* the android, phase 1. Every number to tune is here: seconds, pixels, half hearts. half: the share of health where phase 1 ends */
+const DR={hp:80,half:.5,air:62,drift:130,rest:.9,down:2,               // hover height, drift speed, pause between attacks, how long a parried rocket grounds it
+  rocket:{aim:.7,v:205,turn:1.5,back:470},hammer:{wind:.75,reach:84,high:40,low:1.1},bomb:{n:4,gap:.15,fly:.7,fuse:2.2,r:46},yoru:{every:5,dmg:2}};
 function useLevel(l){LV=l;W=l.w;H=l.h;CP=l.cp;GOAL={x:l.goal[0]*T,y:l.goal[1]*T};NOTES=l.gems.map(([x,y])=>({x:x*T,y:y*T}));HINT=l.hint;
   BEAMS=(l.beams||[]).map(([x,a,b,o])=>({x:x*T,hx:x*T,y0:a*T,y1:(b+1)*T,on:1,...o&&{o}}));newRun()}
 /* beams run on the level clock. on: 1 live, .5 about to switch on, 0 off */
@@ -360,7 +366,7 @@ function stepGuide(p,dt){if(!LV.guide)return;const g=S.g={...S.g},L=LV.guide;
   else if(d<=v*dt){g.x=tx;g.y=ty;if(g.show>=0)g.show++;g.fly=stand&&g.show<0&&abs(p.vx)<20?0:1}else{g.x+=dx/d*v*dt;g.y+=dy/d*v*dt;g.fly=1}
   g.f=abs(dx)>4&&g.fly?sgn(dx):q.with?1:sgn(p.x-g.x)||1;
   for(const i of LV.arrows||[]){const e=S.en[i];if(e.dead<=0&&p.x>e.x-8*T&&!S.ar.some(a=>a.i===i)){S.ar=[...S.ar,{i,t:0,x:g.x,y:g.y-20}];fx('arrow',g.x,g.y-20)}}
-  if(S.ar.length)S.ar=S.ar.map(a=>({...a,t:a.t+dt})).filter(a=>{if(a.t<.2)return true;const e=S.en[a.i];if(e.dead<=0){fx('hit',e.x,e.y-12);e.hp=0;e.dead=1e9;fx('kill',e)}return false})}
+  if(S.ar.length)S.ar=S.ar.map(a=>({...a,t:a.t+dt})).filter(a=>{if(a.t<.2)return true;const e=S.en[a.i];if(e.k==='droid'){if(!e.over){e.hurt=.12;e.hp=Math.max(DR.hp*DR.half+.5,e.hp-DR.yoru.dmg);fx('hit',e.x,e.y-30)}return false}if(e.dead<=0){fx('hit',e.x,e.y-12);e.hp=0;e.dead=1e9;fx('kill',e)}return false})}
 function stepLevel(p,dt){stepBeats(p,dt);stepGuide(p,dt);
   (LV.rooms||[]).forEach(([a,b,u=0,v=17],k)=>{if(S.rooms[k]===0&&p.x>(a+1)*T+10&&p.x<b*T-10&&p.y>u*T&&p.y<=(v+1)*T){S.rooms[k]=1;shutter(a,u,v,1);shutter(b,u,v,1);fx('shut')}
     if(S.rooms[k]===1&&!S.en.some(e=>e.room===k&&e.dead<=0)){S.rooms[k]=2;shutter(a,u,v,0);shutter(b,u,v,0);fx('open')}});
@@ -373,8 +379,8 @@ let S,quiet=false;
 const fx=(n,...a)=>{if(!quiet)FX[n]?.(...a)};
 const PLAIN=3; // school uniform: no passive. Hold action to raise the wand, let go to become a random costume. She starts and respawns in it, and cannot swap back to it
 function newPlayer(cp){const [cx,cy]=CP[cp];return {x:cx*T,y:cy*T,ox:cx*T,oy:cy*T,vx:0,vy:0,f:1,c:PLAIN,wand:false,wT:0,ground:true,coy:0,jb:0,ab:0,jumping:false,starCd:0,throwT:0,wallT:0,wallD:0,slide:false,lock:0,atk:null,guard:false,gT:0,parT:0,parCd:0,gp:GUARD,gb:0,gr:0,rip:0,hp:MAXHP,inv:0,hurtT:0,drop:0,inBeam:-1}}
-function newRun(){S={p:newPlayer(0),map:buildMap(),en:makeEn(),orb:[],star:[],notes:NOTES.map(()=>0),rooms:(LV.rooms||[]).map(()=>0),br:(LV.bridges||[]).map(()=>-1),npc:(LV.npc||[]).map(()=>null),cap:LV.chat?.[0]?{l:LV.chat[0],t:0}:null,told:[],flag:{},zt:{},g:newGuide(),ar:[],shut:false,water:LV.water?.at[0],cp:0,t:0,stop:0,dead:0,win:false,deaths:0,chain:0,chT:0,best:0,lastC:-1}}
-function cloneS(s){return {...s,p:{...s.p,atk:s.p.atk&&{...s.p.atk,hit:s.p.atk.hit.slice()}},map:s.map.slice(),en:s.en.map(e=>({...e})),orb:s.orb.map(o=>({...o})),star:s.star.map(o=>({...o})),notes:s.notes.slice(),rooms:s.rooms.slice(),br:s.br.slice(),npc:s.npc.slice(),told:s.told.slice(),zt:{...s.zt}}}
+function newRun(){S={p:newPlayer(0),map:buildMap(),en:makeEn(),orb:[],bomb:[],star:[],notes:NOTES.map(()=>0),rooms:(LV.rooms||[]).map(()=>0),br:(LV.bridges||[]).map(()=>-1),npc:(LV.npc||[]).map(()=>null),cap:LV.chat?.[0]?{l:LV.chat[0],t:0}:null,told:[],flag:{},zt:{},g:newGuide(),ar:[],shut:false,water:LV.water?.at[0],cp:0,t:0,stop:0,dead:0,win:false,deaths:0,chain:0,chT:0,best:0,lastC:-1}}
+function cloneS(s){return {...s,p:{...s.p,atk:s.p.atk&&{...s.p.atk,hit:s.p.atk.hit.slice()}},map:s.map.slice(),en:s.en.map(e=>({...e})),orb:s.orb.map(o=>({...o})),bomb:s.bomb.map(o=>({...o})),star:s.star.map(o=>({...o})),notes:s.notes.slice(),rooms:s.rooms.slice(),br:s.br.slice(),npc:s.npc.slice(),told:s.told.slice(),zt:{...s.zt}}}
 const tile=(tx,ty)=>tx<0||tx>=W?1:ty>=H?0:S.map[(ty<0?0:ty)*W+tx];
 const isS=t=>t===1||t===4||t===5||t===6||t===8,isO=t=>t===2||t===7; // solid, one-way
 function boxHit(x,y){const e=.001,x0=Math.floor((x-PW/2+e)/T),x1=Math.floor((x+PW/2-e)/T),y0=Math.floor((y-PH+e)/T),y1=Math.floor((y-e)/T);
@@ -419,7 +425,7 @@ function startGuard(p){p.ab=0;if(p.gb>0){fx('dud',p);return}
 function hurt(p,dir){
   if(p.inv>0||S.dead>0)return;p.hp-=p.c===2?HIT/2:HIT;p.inv=1.1;p.hurtT=.16;p.vx=dir*190;p.vy=-190;p.ground=false;p.wand=false;p.atk=null;p.guard=false;p.parT=0;p.rip=0;S.chain=0;stop(.07);fx('hurt',p);if(p.hp<=0)die()}
 function die(){if(S.dead>0)return;S.dead=.42;S.deaths++;S.chain=0;fx('die',S.p)}
-function respawn(){S.p=newPlayer(S.cp);if(LV.kit){if(S.cp>0)S.flag={...S.flag,[LV.kit.needs]:1,know:1};for(const l of Object.values(LV.kit.learn||{}))if(S.cp>=l.cp)S.flag={...S.flag,[l.flag]:1,[l.first]:1};if(S.flag.know)S.p.c=LV.kit.wand;S.g=newGuide();S.ar=[]}S.map=buildMap();S.en=makeEn();S.orb=[];S.star=[];S.rooms=S.rooms.map(()=>0);S.br=S.br.map(()=>-1);S.shut=false;S.water=LV.water?.at[S.cp];S.dead=0;S.stop=0;fx('spawn',S.p)}
+function respawn(){S.p=newPlayer(S.cp);if(LV.kit){if(S.cp>0)S.flag={...S.flag,[LV.kit.needs]:1,know:1};for(const l of Object.values(LV.kit.learn||{}))if(S.cp>=l.cp)S.flag={...S.flag,[l.flag]:1,[l.first]:1};if(S.flag.know)S.p.c=LV.kit.wand;S.g=newGuide();S.ar=[]}S.map=buildMap();S.en=makeEn();S.orb=[];S.bomb=[];S.star=[];S.rooms=S.rooms.map(()=>0);S.br=S.br.map(()=>-1);S.shut=false;S.water=LV.water?.at[S.cp];S.dead=0;S.stop=0;fx('spawn',S.p)}
 function parried(p,x,y){p.parT=.12;p.parCd=0;p.gp=GUARD;p.rip=RIPT;p.inv=Math.max(p.inv,.3);chain();if(!p.ground)p.vy=Math.min(p.vy,-235);stop(.1);fx('parry',x,y)}
 /* returns true when the shield took it */
 function guardHit(p,x,y,dir,cost=1){if(!p.guard||dir===p.f&&abs(x-p.x)>=4)return false; // the shield only covers the front
@@ -429,7 +435,7 @@ function guardHit(p,x,y,dir,cost=1){if(!p.guard||dir===p.f&&abs(x-p.x)>=4)return
   return 1}
 const open=p=>p.inv<=0||p.guard&&p.parT>0; // a parry still works during the blink after a hit
 function damage(e,n,dir,kb){
-  e.hurt=.12;e.hp-=n*power();if(e.k=='mute'){e.vx=dir*kb;e.stun=Math.max(e.stun,kb>60?.35:.12)}
+  e.hurt=.12;e.hp-=n*power();if(e.k=='droid'){const m=DR.hp*DR.half;if(e.hp<=m){e.hp=m;e.over=e.over||1}return}if(e.k=='mute'){e.vx=dir*kb;e.stun=Math.max(e.stun,kb>60?.35:.12)}
   if(e.hp<=0){e.dead=e.k=='bell'&&e.room<0?6:1e9;fx('kill',e);if(e.k=='brute'&&LV.boss){gate(...LV.boss.exit,0);fx('open')}}}
 const shielded=(e,dir)=>e.k=='warden'&&e.stun<=0&&dir===-e.d; // a Warden's shield stops anything from the front
 function strike(e,n,dir,kb,x,y,heavy){const armor=e.k=='brute'&&e.stun<=0||shielded(e,dir);fx(armor?'clank':'hit',x,y,heavy);if(armor)e.hurt=.06;else{if(S.p.rip>0){n*=F.rip;S.p.rip=0;fx('riposte',x,y)}damage(e,n,dir,kb)}}
@@ -559,17 +565,52 @@ function stepEnemies(p,dt){
       else if(e.st===1){if(e.t>WD.wind){e.st=2;e.t=0;e.hit=0;fx('shove',e.x+e.d*26,e.y)}}
       else{if(!e.hit&&e.t<.1){const a=e.d>0?e.x:e.x-54;if(open(p)&&pbox(a,a+54,e.y-40,e.y)){e.hit=1;const r=guardHit(p,p.x-e.d*8,p.y-16,e.d);if(r===2){e.stun=STAGGER;e.t=0;fx('stagger',e.x,e.y+12)}else if(!r)hurt(p,e.d)}}if(e.t>.55){e.st=0;e.t=0}}
       if(e.stun<=0&&e.st!==2&&open(p)&&pbox(e.x-w/2+4,e.x+w/2-4,e.y-h+5,e.y)){const r=guardHit(p,(p.x+e.x)/2,p.y-14,dir);if(r===2)e.stun=STAGGER;else if(!r)hurt(p,dir)}
+    }else if(e.k=='droid'){stepDroid(e,p,dt,dir)
     }else if(e.k=='brute'){
       if(e.stun>0){e.st=0;e.t=0}
       else if(e.st===0){e.d=dir;const dx=abs(p.x-e.x);if(dx<420&&p.y>e.y-140&&p.x>LV.boss.from*T){if(dx>44)e.x+=dir*52*dt;else if(e.t>.5){e.st=1;e.t=0;fx('wind',e.x,e.y)}}}
       else if(e.st===1){if(e.t>.55){e.st=2;e.t=0;e.hit=0;fx('slam',e.x+e.d*34,e.y)}}
       else if(e.st===2){if(!e.hit&&e.t<.1){const a=e.x-(e.d>0?14:66);if(pbox(a,a+80,e.y-46,e.y)){e.hit=1;const r=guardHit(p,p.x+e.d*-8,p.y-16,e.d,2);if(r===2){e.stun=STAGGER;e.t=0;fx('stagger',e.x,e.y)}else if(!r)hurt(p,e.d)}}if(e.t>.75){e.st=0;e.t=.2}}
     }}
-  for(const o of S.orb){o.ox=o.x;o.oy=o.y;if(o.dead)continue;o.t+=dt;o.x+=o.vx*dt;
+  for(const o of S.orb){o.ox=o.x;o.oy=o.y;if(o.dead)continue;o.t+=dt;if(o.rk){stepRocket(o,p,dt,pbox);continue}o.x+=o.vx*dt;
     if(o.t>4||isS(tile(Math.floor(o.x/T),Math.floor(o.y/T)))){o.dead=1;fx('pop',o.x,o.y);continue}
     if(o.r){for(const e of S.en)if(!e.dead&&e.k!='bell'){const [w,h]=ES[e.k];if(over(o.x-7,o.y-7,o.x+7,o.y+7,e.x-w/2,e.x+w/2,e.y-h,e.y)){o.dead=1;if(shielded(e,sgn(o.vx))){e.stun=STAGGER;e.st=0;fx('stagger',e.x,e.y)}else{fx('hit',o.x,o.y);damage(e,REFLECT,sgn(o.vx),150)}chain();stop(.06);break}}}
     else if(pbox(o.x-6,o.x+6,o.y-6,o.y+6)&&open(p)){const r=guardHit(p,o.x,o.y,sgn(o.vx));if(r===2){o.r=1;o.vx*=-2.4;o.t=0}else{o.dead=1;if(!r)hurt(p,sgn(o.vx));else fx('pop',o.x,o.y)}}}
-  if(S.orb.some(o=>o.dead))S.orb=S.orb.filter(o=>!o.dead)}
+  if(S.orb.some(o=>o.dead))S.orb=S.orb.filter(o=>!o.dead);if(S.bomb.length)stepBombs(p,dt)}
+/* The android hovers, waits, then picks one of three attacks at random, never the same one twice in a row.
+   st: 0 drifting, 1 rocket, 2 hammer wind-up, 3 hammer swing and recovery, 4 bombs. A parried rocket drops it to the floor (stun) */
+function stepDroid(e,p,dt,dir){const B=LV.boss,fl=B.y*T,lo=B.lo*T,hi=B.hi*T,go=n=>{e.st=n;e.t=0;e.n=0;e.hit=0},rnd=()=>(e.sd=e.sd*16807%2147483647)/2147483647;
+  e.clk+=dt;const up=fl-DR.air+Math.sin(e.clk*2.4)*5;
+  if(!S.shut){e.y=up;e.t=0;return}
+  if(e.over){if(e.over===1){e.over=2;go(0);S.orb=[];S.bomb=[];setFlag('half',TALK1.half)}e.stun=0;e.y=toward(e.y,fl,200*dt);return}
+  if((e.ya+=dt)>DR.yoru.every&&S.g){e.ya=0;S.ar=[...S.ar,{i:e.i,t:0,x:S.g.x,y:S.g.y-20}];fx('arrow',S.g.x,S.g.y-20)}
+  if(e.stun>0){go(0);e.y=toward(e.y,fl,420*dt);return}
+  if(e.st===0){e.d=dir;const s=e.x>=p.x?1:-1,at=p.x+s*150;e.x=toward(e.x,clamp(at,lo,hi),DR.drift*dt);e.y=toward(e.y,up,240*dt);
+    if(e.t>DR.rest&&abs(e.y-up)<14){const a=[1,2,4].filter(n=>n!==e.last),n=a[Math.floor(rnd()*a.length)];e.last=n;go(n);fx('charge',e.x,e.y-34)}}
+  else if(e.st===1){e.y=toward(e.y,up,240*dt);if(!e.n)e.d=dir;
+    if(!e.n&&e.t>DR.rocket.aim){e.n=1;const x=e.x+e.d*26,y=e.y-34,a=Math.atan2(p.y-14-y,p.x-x),v=DR.rocket.v;S.orb.push({rk:1,i:e.i,x,y,ox:x,oy:y,a,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t:0,r:0,dead:0});fx('shoot',x,y)}
+    if(e.t>DR.rocket.aim+.6)go(0)}
+  else if(e.st===2){const h=DR.hammer;e.y=toward(e.y,up-8,240*dt);if(e.t<h.wind-.22){e.d=dir;e.x=toward(e.x,clamp(p.x-dir*48,lo,hi),340*dt)}
+    if(e.t>h.wind)go(3)}
+  else if(e.st===3){const h=DR.hammer;if(e.t<h.low)e.y=toward(e.y,fl-2,900*dt);
+    if(!e.n&&e.t>.08){e.n=1;fx('slam',e.x+e.d*46,fl)}
+    if(!e.hit&&e.t>.08&&e.t<.2){const a=e.d>0?e.x-12:e.x-h.reach;if(open(p)&&over(p.x-PW/2+1,p.y-PH+2,p.x+PW/2-1,p.y,a,a+h.reach+12,fl-h.high,fl+2)){e.hit=1;if(!guardHit(p,p.x-e.d*8,p.y-16,e.d,2))hurt(p,e.d)}}
+    if(e.t>h.low)go(0)}
+  else{const b=DR.bomb;e.y=toward(e.y,up,240*dt);e.d=dir;
+    if(e.n<b.n&&e.t>.4+e.n*b.gap){const x=e.x,y=e.y-50,to=clamp(e.n?lo-10+rnd()*(hi-lo+20):p.x,lo-10,hi+10),g=900;S.bomb.push({x,y,ox:x,oy:y,vx:(to-x)/b.fly,vy:(fl-y-g*b.fly**2/2)/b.fly,g,t:0,on:0});e.n++;fx('toss',x,y)}
+    if(e.t>.4+b.n*b.gap+.4)go(0)}}
+function stepRocket(o,p,dt,pbox){const e=S.en[o.i],R=DR.rocket;
+  if(o.r){o.a=Math.atan2(e.y-30-o.y,e.x-o.x);o.vx=Math.cos(o.a)*R.back;o.vy=Math.sin(o.a)*R.back}
+  else if(o.t<1.6){let d=Math.atan2(p.y-14-o.y,p.x-o.x)-o.a;d=Math.atan2(Math.sin(d),Math.cos(d));o.a+=clamp(d,-R.turn*dt,R.turn*dt);o.vx=Math.cos(o.a)*R.v;o.vy=Math.sin(o.a)*R.v}
+  o.x+=o.vx*dt;o.y+=o.vy*dt;
+  if(o.r){if(over(o.x-7,o.y-7,o.x+7,o.y+7,e.x-23,e.x+23,e.y-60,e.y)){o.dead=1;fx('boom',o.x,o.y,26);if(!e.over){damage(e,REFLECT,sgn(o.vx),0);e.stun=DR.down;fx('stagger',e.x,e.y);chain();stop(.08)}}return}
+  if(o.t>4||isS(tile(Math.floor(o.x/T),Math.floor(o.y/T)))){o.dead=1;fx('boom',o.x,o.y,18);return}
+  if(pbox(o.x-6,o.x+6,o.y-6,o.y+6)&&open(p)){const s=sgn(o.vx)||1,r=guardHit(p,o.x,o.y,s);if(r===2){o.r=1;o.t=0}else{o.dead=1;fx('boom',o.x,o.y,18);if(!r)hurt(p,s)}}}
+function stepBombs(p,dt){const fl=LV.boss.y*T-1,B=DR.bomb;for(const b of S.bomb){b.ox=b.x;b.oy=b.y;
+    if(!b.on){b.vy+=b.g*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;if(b.y>=fl&&b.vy>0){b.y=fl;b.on=1;b.t=0}continue}
+    if((b.t+=dt)<B.fuse)continue;b.dead=1;fx('boom',b.x,b.y-6,B.r);
+    if(S.dead<=0&&open(p)&&Math.hypot(clamp(b.x,p.x-PW/2,p.x+PW/2)-b.x,clamp(b.y-6,p.y-PH,p.y)-b.y+6)<B.r){const s=sgn(p.x-b.x)||1;if(!guardHit(p,b.x,b.y,s))hurt(p,s)}}
+  if(S.bomb.some(b=>b.dead))S.bomb=S.bomb.filter(b=>!b.dead)}
 useLevel(LV);
 
 /* ───────── sound: synthesised, one layer per costume ───────── */
@@ -707,6 +748,9 @@ const FX={
  arrow(x,y){noise(.08,.14,4200,{to:7000});tone(hz(14),.1,'triangle',.08,{to:hz(2)})},
  stagger(x,y){burst(x,y-50,12,GOLD,170,{k:1})},
  open(){shk(6);[0,3,7,12].forEach((n,j)=>tone(hz(n),.5,'triangle',.14,{t:ac?ac.currentTime+j*.09:0}))},
+ boom(x,y,r){ring(x,y,'#ffe08a',r,8,.28);burst(x,y,r/2.5,'#f7b52c',200,{r:1.6});burst(x,y,8,'#e2204a',150,{r:1.4});shk(r>30?5:3);noise(.2,.28,600,{to:90});tone(90,.25,'sine',.28,{to:34})},
+ toss(x,y){burst(x,y,3,CREAM,60,{g:0});tone(260,.1,'square',.06,{to:420})},
+ charge(x,y){ring(x,y,COL[1],34,4,.25);tone(520,.12,'square',.07,{to:780})},
  shut(){shk(4);tone(150,.18,'square',.12,{to:60});noise(.12,.2,700)},
  win(){[0,4,7,12,16,19].forEach((n,j)=>tone(hz(n+3),.6,'triangle',.14,{t:ac?ac.currentTime+j*.1:0}));setTimeout(showWin,700)}
 };
@@ -855,7 +899,7 @@ function npcs(t){(LV.npc||[]).forEach((q,k)=>{const n=S.npc[k];if(n?.gone)return
 function wings(x,y,t,fly){const u=fly?Math.sin(t*11)*7:Math.sin(t*1.6)*1;for(const s of [-1,1])for(let j=0;j<8;j++){const X=Math.round(x+s*(4+j*3))-1,l=j/7,Y=Math.round(y-27-(fly?l*(9+u):l*-3)-(j<4?j*1.5:6)),h=Math.round((fly?17:22)-j*1.7);c.fillStyle='#9a92e6';c.fillRect(X-(s>0?0:1),Y-1,4,h+2);c.fillStyle='#17132e';c.fillRect(X,Y,3,h)}}
 function yoru(x,y,f,fly,t){const A=art('heroine');wings(x,y,t,fly);if(A)blit(fly?timed(A.apex||A.jump,t):timed(A.idle,t),snap(x),snap(y),f,'#7a70cf');else{c.fillStyle='#7a70cf';c.fillRect(x-5,y-36,10,36)}}
 function guideDraw(t){const g=S.g;if(!g)return;yoru(g.x,g.y-(g.fly?2:0),g.f,g.fly,t);
-  for(const a of S.ar){const e=S.en[a.i],q=Math.min(1,a.t/.2),n=Math.hypot(e.x-a.x,e.y-12-a.y)||1,ux=(e.x-a.x)/n,uy=(e.y-12-a.y)/n;for(let j=0;j<16;j++){c.fillStyle=j<4?CREAM:'#9a92e6';c.fillRect(Math.round(a.x+ux*(n*q-j*2)),Math.round(a.y+uy*(n*q-j*2)),2,2)}}}
+  for(const a of S.ar){const e=S.en[a.i],q=Math.min(1,a.t/.2),Y=e.y-(e.k==='droid'?30:12),n=Math.hypot(e.x-a.x,Y-a.y)||1,ux=(e.x-a.x)/n,uy=(Y-a.y)/n;for(let j=0;j<16;j++){c.fillStyle=j<4?CREAM:'#9a92e6';c.fillRect(Math.round(a.x+ux*(n*q-j*2)),Math.round(a.y+uy*(n*q-j*2)),2,2)}}}
 function newFoe(e,t){const b=(q,x,y,w,h)=>{c.fillStyle=e.hurt>0?CREAM:q;c.fillRect(Math.round(x),Math.round(y),w,h)};
   if(e.k=='snatch'){const up=e.y-e.hy;b('#4d5590',-1,-22-up,2,up+2);const o=e.st===1||e.st===2,g=o?5:0;
     b(INK,-9,-22,18,14);b('#4b628f',-7,-20,14,10);b('#7f9ccb',-7,-20,14,2);b(INK,-3,-18,7,6);b(o?'#ffd84a':'#8a3350',-2,o?-17:-15,5,o?4:1);
@@ -863,6 +907,24 @@ function newFoe(e,t){const b=(q,x,y,w,h)=>{c.fillStyle=e.hurt>0?CREAM:q;c.fillRe
   const st=e.stun>0;c.scale(e.d,1);const k=e.st===1?-4:e.st===2&&e.t<.18?14:0;
   b(INK,-11,-7,8,7);b(INK,3,-7,8,7);b(INK,-12,-38,22,32);b('#3d3566',-10,-36,18,28);b('#5a4f8c',-10,-36,18,3);b(INK,-7,-46,14,11);b('#6c6a86',-5,-44,11,8);b(st?'#ffd84a':'#e2204a',0,-41,5,2);
   const y=st?8:0;b(INK,8+k,-43+y,10,42-y);b(e.st===1?'#f7b52c':'#7f9ccb',10+k,-41+y,6,38-y);b('#c3d4ee',10+k,-41+y,2,38-y);b(INK,11+k,-24,4,3)}
+/* the android, its rockets and bombs: PLACEHOLDERS drawn in code until the design is approved */
+function droid(e,t){const st=e.stun>0||e.over,b=(q,x,y,w,h)=>{c.fillStyle=e.hurt>0?CREAM:q;c.fillRect(Math.round(x),Math.round(y),w,h)},D='#3a4468',L='#7f9ccb',eye=st?'#ffd84a':'#ff5b78',fl=LV.boss.y*T,h=DR.hammer;
+  if(e.st===2){const k=Math.min(1,e.t/h.wind);c.globalAlpha=.3+.5*k;c.fillStyle=COL[1];c.fillRect(e.d>0?-12:-h.reach*k,Math.round(fl-e.y)-2,(h.reach+12)*k,2);c.globalAlpha=1}
+  c.scale(e.d,1);if(st)c.rotate(.14);
+  if(!st&&!e.over){const f=3+Math.floor(t*14)%3*2;for(const X of [-13,7]){b('#8fdcf0',X,-4,6,f);b('#fff',X+2,-4,2,f-2)}} // thrusters
+  b(INK,-16,-14,12,11);b(INK,4,-14,12,11);b(D,-14,-13,8,8);b(D,6,-13,8,8);
+  b(INK,-19,-44,38,32);b(D,-17,-42,34,28);b(L,-17,-42,34,3);b('#4d5a86',-11,-32,22,14);b(INK,-5,-30,10,10);b(eye,-3,-28,6,6);
+  b(INK,-10,-60,20,17);b(L,-8,-58,16,13);b(INK,-4,-54,13,6);b(eye,2,-53,5,4);b(INK,-2,-65,3,6);b(eye,-2,-67,3,3);
+  const aim=e.st===1,k=aim?Math.min(1,e.t/DR.rocket.aim):0;b(INK,12,-42,aim?24:14,13);b(L,13,-40,aim?20:10,9);if(aim){b(k>.6&&Math.floor(t*20)%2?'#fff':'#f7b52c',32,-39,4,7)} // rocket arm
+  const a=e.st===2?lerp(.3,-1.1,Math.min(1,e.t/.4)):e.st===3?lerp(-1.1,1.75,Math.min(1,e.t/.1)):st?2.2:.5;
+  c.save();c.translate(-10,-34);if(e.st===2||e.st===3)c.translate(14,0);c.rotate(a);b(INK,-3,-50,6,52);b('#a9bdd8',-1,-48,2,48);b(INK,-14,-64,28,20);b(e.st===2?COL[1]:'#f7b52c',-12,-62,24,16);b('#ffe9b0',-12,-62,24,3);c.restore()}
+function rocket(o,x,y){c.save();c.translate(Math.round(x),Math.round(y));c.rotate(o.a);const q=(f,a,b,w,h)=>{c.fillStyle=f;c.fillRect(a,b,w,h)};q(INK,-10,-5,20,10);q(o.r?'#ffd84a':'#e2204a',-8,-3,13,6);q(CREAM,5,-3,4,6);q('#f7b52c',-16-Math.floor(o.t*30)%3*2,-2,7,4);q('#fff',-12,-1,3,2);c.restore()}
+function bomb(b,x,y){const u=b.on?b.t/DR.bomb.fuse:0,hot=b.on&&Math.floor(b.t*(4+u*14))%2;x=Math.round(x);y=Math.round(y);
+  if(b.on){c.globalAlpha=.18+.3*u;pring(x,y-6,DR.bomb.r,1,'#ff5b78');c.globalAlpha=1}
+  pdisc(x,y-7,8,INK);pdisc(x,y-7,6,hot?'#ff5b78':'#3a4468');c.fillStyle=hot?'#fff':'#7f9ccb';c.fillRect(x-3,y-11,3,2);c.fillStyle='#f7b52c';c.fillRect(x-1,y-18,2,4)}
+function fallen(){for(const [x,y,f,col] of LV.fallen||[]){const A=art('heroine');c.save();c.translate(x*T+14*f,y*T-12);c.rotate(-PI/2*f);if(A)blit(A.idle[0],0,0,f,col);else{c.fillStyle=col;c.fillRect(-5,-36,10,36)}c.restore()}}
+function bossBar(){const e=LV.boss?.kind==='droid'&&S.shut&&S.en.find(e=>e.k==='droid');if(!e)return;const w=220,x=Math.round(VW/2-w/2),y=26;
+  hudText('Android',VW/2,11,{ol:'#141838',align:'center'});c.fillStyle='#141838';c.fillRect(x-2,y-2,w+4,10);c.fillStyle='#4a2547';c.fillRect(x,y,w,6);c.fillStyle=e.hurt>0?CREAM:e.stun>0?'#ffd84a':'#e2204a';c.fillRect(x,y,Math.round(w*e.hp/DR.hp),6);c.fillStyle=CREAM;c.fillRect(x+Math.round(w*DR.half)-1,y-2,2,10)}
 function carriage(x,y,X,Y){const o=(a,b)=>tile(x+a,y+b)!==6,b=(q,a,d,w,h)=>{c.fillStyle=q;c.fillRect(X+a,Y+d,w,h)};b('#3d5378',0,0,T,T);
   if(!o(0,-1)&&(x%3)&&!o(0,1)&&o(0,-2)){b('#252c56',1,3,18,12);b('#36437a',3,5,14,3)}
   if(o(0,-1)){b('#a9bdd8',0,0,T,3);b('#6685b3',0,3,T,2)}if(o(0,1)){b('#2b1b33',0,15,T,5);if(y>14&&x%4<2)pdisc(X+(x%4?0:T),Y+21,7,'#2b1b33')}if(o(-1,0))b('#2b1b33',0,0,2,T);if(o(1,0))b('#2b1b33',18,0,2,T)}
@@ -883,6 +945,7 @@ const TAU=2*PI;
 function enemy(e,x,y,t){const [w,h]=ES[e.k];if(e.dead>0){if(e.k=='bell'&&e.dead<=6){c.globalAlpha=.25;ell(x,y-12,8*(1-e.dead/6)+2,8*(1-e.dead/6)+2);c.strokeStyle=pix?CREAM:INK;c.lineWidth=1.5;c.stroke();c.globalAlpha=1}return}
   c.save();c.translate(x,y);const b=e.hurt>0?CREAM:INK,jit=e.hurt>0?Math.sin(t*90)*2:0;c.translate(jit,0);c.lineJoin=c.lineCap='round';
   if(e.k=='snatch'||e.k=='warden'){newFoe(e,t);return c.restore()}
+  if(e.k=='droid'){droid(e,t);return c.restore()}
   const M=art({mute:'mute',bell:'crow',horn:'turret',brute:'brute'}[e.k]),sx=snap(x)-x,sy=snap(y)-y;
   if(M){let F,d=e.d;
     if(e.k=='mute')F=e.stun>0?M.hurt[0]:timed(M.walk,e.t);
@@ -923,7 +986,7 @@ function draw(al,now){
   if(shake>.1){cx+=Math.sin(t*71)*shake;cy+=Math.cos(t*83)*shake}
   cx=Math.round(cx*K)/K;cy=Math.round(cy*K)/K;
   c.save();c.translate(-cx,-cy);
-  insides(cx,cy);tiles(cx,cy);bridgeMarks(t);npcs(t);guideDraw(t);const vis=x=>x>cx-90&&x<cx+VW+90;
+  insides(cx,cy);tiles(cx,cy);bridgeMarks(t);npcs(t);fallen();guideDraw(t);const vis=x=>x>cx-90&&x<cx+VW+90;
   CP.forEach(([x,y],n)=>{if(!n||!vis(x*T))return;const X=x*T,Y=y*T,on=S.cp>=n;if(art('lamp')){const L=art('lamp')[on?'on':'off'];if(on){pdisc(X,Y-50,27,'#ffe08a1f');pdisc(X,Y-50,19,'#ffe08a26')}return blit(timed(L,t),X,Y)}c.strokeStyle=INK;c.lineWidth=3;c.beginPath();c.moveTo(X,Y);c.lineTo(X,Y-26);c.moveTo(X-7,Y);c.lineTo(X,Y-5);c.lineTo(X+7,Y);c.stroke();c.fillStyle=INK;poly(X-13,Y-25,X+13,Y-25,X+11,Y-43,X-11,Y-43);c.fill();c.fillStyle=on?COL[0]:'#c98fb0';poly(X-10.5,Y-27,X+10.5,Y-27,X+9,Y-41,X-9,Y-41);c.fill();c.fillStyle=CREAM;noteShape(X,Y-33,.75)});
   if(!LV.end){const X=GOAL.x,Y=GOAL.y;if(vis(X)&&art('goal'))blit(timed(art('goal').glow,t),X,Y);else if(vis(X)){c.fillStyle='#fff6ec66';ell(X,Y-46,52+Math.sin(t*2)*3,52+Math.sin(t*2)*3);c.fill();c.fillStyle=INK;rr(X-30,Y-74,60,74,[30,30,0,0]);c.fill();c.fillStyle=GOLD;rr(X-26,Y-70,52,70,[26,26,0,0]);c.fill();c.fillStyle='#fff1da';rr(X-20,Y-64,40,64,[20,20,0,0]);c.fill();c.fillStyle=COL[1];noteShape(X,Y-32,2.6)}}
   const small=pix&&sheet&&uiZ()>1.15;if(!small)for(const [hx,hy,f,o] of HINT)if(abs(hx*T-p.x)<300&&tipOn(o)){c.globalAlpha=clamp(2.6-abs(hx*T-p.x)/110,0,1);if(c.globalAlpha>0)label(say(f),hx*T,hy*T,{z:Math.max(11,Math.min(15,11*640/cssW))});c.globalAlpha=1}
@@ -932,7 +995,8 @@ function draw(al,now){
       for(let y=b.y0-20+Math.floor(t*90)%20;y<b.y1;y+=20){const a=Math.max(b.y0,y),z=Math.min(b.y1,y+7);if(z>a){c.fillStyle='#fff';c.fillRect(b.x-4,a,8,z-a)}}continue}
     c.fillStyle='#e2204a55';c.fillRect(b.x-10,b.y0,20,h);c.fillStyle=COL[1];c.fillRect(b.x-7,b.y0,14,h);c.strokeStyle='#ffe1e6';c.lineWidth=2.4;c.beginPath();for(let y=b.y0;y<=b.y1;y+=4)c.lineTo(b.x+Math.sin(y*.16+t*18)*4.5,y);c.stroke()}
   for(const e of S.en){const x=lerp(e.ox,e.x,al);if(vis(x))enemy(e,x,lerp(e.oy,e.y,al),t)}
-  for(const o of S.orb){const x=lerp(o.ox,o.x,al);if(art('shot')){const F=timed(art('shot')[o.r?'gold':'red'],t);rim(F,snap(x),snap(o.y),sgn(o.vx)||1);blit(F,snap(x),snap(o.y),sgn(o.vx)||1);continue}c.fillStyle=INK;ell(x,o.y,9,9);c.fill();c.fillStyle=o.r?GOLD:COL[1];ell(x,o.y,6.8,6.8);c.fill();c.fillStyle=CREAM;ell(x,o.y,3+Math.sin(t*20),3+Math.sin(t*20));c.fill()}
+  for(const b of S.bomb)bomb(b,lerp(b.ox,b.x,al),lerp(b.oy,b.y,al));
+  for(const o of S.orb){const x=lerp(o.ox,o.x,al);if(o.rk){rocket(o,x,lerp(o.oy,o.y,al));continue}if(art('shot')){const F=timed(art('shot')[o.r?'gold':'red'],t);rim(F,snap(x),snap(o.y),sgn(o.vx)||1);blit(F,snap(x),snap(o.y),sgn(o.vx)||1);continue}c.fillStyle=INK;ell(x,o.y,9,9);c.fill();c.fillStyle=o.r?GOLD:COL[1];ell(x,o.y,6.8,6.8);c.fill();c.fillStyle=CREAM;ell(x,o.y,3+Math.sin(t*20),3+Math.sin(t*20));c.fill()}
   for(const o of S.star){const x=lerp(o.ox,o.x,al);if(art('ninjaStar')){const d=sgn(o.vx),n=Math.min(26,abs(o.vx)*o.t);for(let k=0;k<3;k++)if(n>8+k*7){c.fillStyle=k?COL[0]:PALE[0];c.globalAlpha=.8-k*.25;c.fillRect(snap(x)-d*(9+k*7)-(d>0?6:0),snap(o.y)-1+(k&1),6,2)}c.globalAlpha=1;const F=timed(art('ninjaStar').spin,t);rim(F,snap(x),snap(o.y),d);blit(F,snap(x),snap(o.y),d);continue}c.strokeStyle=COL[0];c.globalAlpha=.55;c.lineWidth=3;c.lineCap='round';c.beginPath();c.moveTo(x-sgn(o.vx)*Math.min(26,abs(o.vx)*o.t),o.y);c.lineTo(x,o.y);c.stroke();c.globalAlpha=1;shuriken(x,o.y,t*26*sgn(o.vx))}
   for(const g of ghosts){c.globalAlpha=g.l*2.2;girl(g.x,g.y,g.f,{c:g.c,flat:COL[g.c]})}c.globalAlpha=1;
   if(S.dead<=0){
@@ -955,7 +1019,7 @@ function draw(al,now){
   if(S.cap&&started){const [who,q]=S.cap.l[0];c.globalAlpha=clamp(S.cap.t*6,0,1);dialogue(who,q);c.globalAlpha=1}
   else if(small&&started&&S.dead<=0){let h=null,d=200;for(const q of HINT)if(abs(q[0]*T-p.x)<d&&tipOn(q[3])){d=abs(q[0]*T-p.x);h=q}if(h){c.globalAlpha=clamp((200-d)/40,0,1);pixLabel(say(h[2]),VW/2,VH-16);c.globalAlpha=1}} // small screens: nearest hint only, clear of the hearts and buttons
   if(!started){const q=[PLAIN,0,1,2][Math.floor(t/1.6)%4],z=pix?5:5.2,a=S.p.c;S.p.c=q;if(q!==titleC){titleC=q;titleT=t}c.save();c.fillStyle=COL[q];if(pix){c.save();c.translate(470,190);c.scale(4,4);pdisc(0,0,32,COL[q]);c.restore()}else{c.globalAlpha=.9;ell(470,190,128,128);c.fill();c.globalAlpha=1}c.translate(470,290);c.scale(z,z);tails(-p.x,-p.y);girl(0,0,p.f,{c:q,glow:clamp((.3-(t-titleT))/.16,0,1),flat:t-titleT<.09&&!girlArt(q)?'#fff':null});c.restore();S.p.c=a}
-  else if(!scene){hud(t);if(S.t<2.4&&S.cp===0&&glyph&&pix&&sheet){const z=uiZ(),n=LV.hidden?LV.name:`${chapterOf(LV).levels.indexOf(LV)+1}. ${LV.name}`;c.globalAlpha=clamp((2.4-S.t)*2,0,1);for(const [q,y,g] of [[LV.hidden?'':chapterOf(LV).name,88,1],[n,102,2]])hudText(q,(VW-textW(q)*g*z)/2,y,{ol:'#141838',z:g*z});c.globalAlpha=1}}}
+  else if(!scene){hud(t);if(glyph&&sheet)bossBar();if(S.t<2.4&&S.cp===0&&glyph&&pix&&sheet){const z=uiZ(),n=LV.hidden?LV.name:`${chapterOf(LV).levels.indexOf(LV)+1}. ${LV.name}`;c.globalAlpha=clamp((2.4-S.t)*2,0,1);for(const [q,y,g] of [[LV.hidden?'':chapterOf(LV).name,88,1],[n,102,2]])hudText(q,(VW-textW(q)*g*z)/2,y,{ol:'#141838',z:g*z});c.globalAlpha=1}}}
 let titleC=-1,titleT=0;
 /* ───────── opening scene: play waits. Jump or action moves on, Enter or the button skips it ───────── */
 let scene=null;
@@ -1069,9 +1133,11 @@ function levelsUI(v){$('lv').hidden=!v;if(!v)return;$('lvt').textContent='Levels
   $('lvs').innerHTML=CHAPTERS.map(q=>`<h3>${q.name}</h3>`+q.levels.map((l,n)=>{const d=done[l.id];return `<button id="l-${l.id}" data-n="${MENU.indexOf(l)}"${l===LV?' class="now"':''}><span>${n+1}. ${l.name}</span><small>${d?`${fmt(d.t)}, ${d.g}/${l.gems.length} gems`:'Not cleared'}</small></button>`}).join('')).join('');
   $('l-'+(LV.hidden?MENU[0]:LV).id).focus({preventScroll:true})}
 $('lvs').onclick=e=>{const b=e.target.closest('button');if(b)play(MENU[b.dataset.n])};
+/* debug: straight to the boss, for playtesting */
+$('bBoss').onclick=()=>{const l=LEVELS.find(l=>l.boss?.kind==='droid');play(l);endScene();S.seen=S.debug=1;S.cp=CP.length-1;respawn();S.flag={...S.flag,close:1,fallen:1};S.cap=null;snapCam()};
 $('bLv').onclick=()=>levelsUI(true);$('lvx').onclick=()=>{levelsUI(false);$('play').focus({preventScroll:true})};
-function showWin(){if(!S.win)return;const g=S.notes.reduce((a,c)=>a+c,0),b=done[LV.id],nb=!b||S.t<b.t,n=nextLevel();done[LV.id]={t:nb?S.t:b.t,g:Math.max(g,b?.g||0)};save('mm-levels',done);if(n&&!LV.hidden)save('mm-last',{id:n.id});
-  setPause(true);$('ovt').textContent=LV.hidden||chapterOf(LV).levels.at(-1)!==LV?'Level clear':LV.last?'Stage clear':`${chapterOf(LV).name.split(':')[0]} clear`;$('ovp').textContent=`${LV.name}. Time ${fmt(S.t)}${nb?', your best yet':`, best ${fmt(b.t)}`}. Longest chain ${S.best}, gems ${g} of ${NOTES.length}, falls ${S.deaths}.`;$('play').textContent=n&&!LV.hidden?'Next level':'Levels';$('again').textContent='Play again'}
+function showWin(){if(!S.win)return;const g=S.notes.reduce((a,c)=>a+c,0),b=done[LV.id],nb=!b||S.t<b.t,n=nextLevel();if(!S.debug){done[LV.id]={t:nb?S.t:b.t,g:Math.max(g,b?.g||0)};save('mm-levels',done)}if(n&&!LV.hidden)save('mm-last',{id:n.id});
+  setPause(true);$('ovt').textContent=LV.hidden||chapterOf(LV).levels.at(-1)!==LV?'Level clear':LV.last?'Stage clear':`${chapterOf(LV).name.split(':')[0]} clear`;$('ovp').textContent=`${LV.name}. Time ${fmt(S.t)}${S.debug?', started at the boss, not saved':nb?', your best yet':`, best ${fmt(b.t)}`}. Longest chain ${S.best}, gems ${g} of ${NOTES.length}, falls ${S.deaths}.${LV.note?' '+LV.note:''}`;$('play').textContent=n&&!LV.hidden?'Next level':'Levels';$('again').textContent='Play again'}
 const go=()=>{if(!S.win)return setPause(false);const n=nextLevel();n&&!LV.hidden?play(n):levelsUI(true)};
 $('skip').onclick=()=>{endScene();cv.focus({preventScroll:true})};$('play').onclick=go;$('again').onclick=restart;
 $('bPause').onclick=()=>{levelsUI(false);S.win?go():setPause(!paused);$('bPause').blur()};$('bCp').onclick=()=>{retry();$('bCp').blur()};
