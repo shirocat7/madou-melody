@@ -44,7 +44,7 @@ h1,h2,h3{font-family:"Mochiy Pop One","M PLUS Rounded 1c",sans-serif;font-weight
 </style>
 <div id="wrap"><div id="stage">
 <canvas id="cv" tabindex="0" aria-label="Madou Melody game screen"></canvas>
-<div id="ov"><h1 id="ovt">Madou Melody</h1><p id="ovp">One button swaps costume, another acts. Your speed carries through every swap.</p><div class="r"><button class="go" id="play">Play</button><button id="again" hidden>Restart level</button><button id="bLv">Levels</button><button id="bBoss">Debug: skip to boss</button><button id="bBoss2">Debug: boss phase 2</button></div></div>
+<div id="ov"><h1 id="ovt">Madou Melody</h1><p id="ovp">One button swaps costume, another acts. Your speed carries through every swap.</p><div class="r"><button class="go" id="play">Play</button><button id="again" hidden>Restart level</button><button id="bLv">Levels</button><button id="bBoss">Debug: skip to boss</button><button id="bBoss2">Debug: boss phase 2</button><button id="bBoss3">Debug: ending</button></div></div>
 <button id="skip" hidden>Skip scene</button>
 <div id="lv" role="dialog" aria-labelledby="lvt" hidden><div class="top"><h2 id="lvt">Levels</h2><button id="lvx">Back</button></div><div id="lvs"></div></div>
 </div><div id="pad"><div id="padL"></div><div id="padR"></div></div></div>
@@ -109,6 +109,7 @@ const PW=12,PH=28;
    guide: the places Yoru leads to, in order, never more than NEARBY from Melody. {at,near,until:[flags]}; up: the middle of a shaft she flies up, no higher than row top; back: keeps behind her; {with:x}: flies beside her until x. show {zone,wait,path}: repeats a move for a player who is stuck. arrows: numbers of the enemies she shoots.
    end: the flag after which the level is won, once its captions are over. intro: plays the opening scene. draft: marks dialogue as placeholder.
    fallen: [x,y,facing,colour] girls lying hurt, scenery only. note: extra words on the clear screen. boss.kind 'droid': the android; y its floor, lo and hi how far it may fly.
+   boss.run: the checkpoint where Melody has the android on her back and runs; slow: the tiles over which fear slows her, whatever is pressed. outro: the closing scene plays before the clear screen.
    boss: where the Brute wakes, the gate it opens and the one that shuts behind her. water: rise in tiles/s and its level at each checkpoint. */
 /* Stage 1 dialogue. ALL PLACEHOLDER: Yoru's personality is not decided. Change the words here, nothing else depends on them */
 const TALK1={run:[['Melody','It is close. Stay behind me.'],['Yoru','Melody, wait. It is too quiet.']],
@@ -119,12 +120,14 @@ const TALK1={run:[['Melody','It is close. Stay behind me.'],['Yoru','Melody, wai
  lid:[['Yoru','Climb first. Switch at the top, then strike.']],beam:[['Yoru','Stop. That beam will burn you.'],['Yoru','You have one form left. Switch to it.']],maiden:[['Melody','The shield. I kept you all safe with it.']],
  shot:[['Yoru','Raise it just as the shot lands.']],leap:[['Yoru','Jump fast. Switch before you reach it.']],
  end:[['Melody','We are close. I can hear them.'],['Yoru','All three forms. You are ready.'],['Melody','Stay behind me.']],
- fallen:[['Melody','No. Everyone...'],['Yoru','They are hurt, but alive.'],['Melody','Then it is our turn.']],fight:[['Yoru','Its rockets. Send them back.']],half:[['Yoru','It is still standing.'],['Melody','Good. Now it is on the ground.']],down:[['Melody','It is over.'],['Yoru','No. Listen. It is counting down.']]};
+ fallen:[['Melody','No. Everyone...'],['Yoru','They are hurt, but alive.'],['Melody','Then it is our turn.']],fight:[['Yoru','Its rockets. Send them back.']],half:[['Yoru','It is still standing.'],['Melody','Good. Now it is on the ground.']],down:[['Melody','It is over.'],['Yoru','No. Listen. It is counting down.']],
+ lift:[['Melody','I will take it out of the city. Stay with the others.']],slow:[['Melody','My legs...'],['Melody','I do not want to die.']],
+ take:[['Yoru','I have it.'],['Melody','Yoru? No. Give it back!'],['Yoru','You were shaking. It is all right.']],after:[['Melody','...Yoru?']]};
 const LEVELS=[
  // The 40th battle, stage 1: the tutorial redesign, for playtesting
- {id:'stage-1',name:'Wake Up',ch:2,w:448,h:46,draft:1,intro:1,last:1,flare:1,end:'down',note:'The story stops here for now.',
+ {id:'stage-1',name:'Wake Up',ch:2,w:640,h:46,draft:1,intro:1,last:1,flare:1,end:'taken',outro:1,
  kit:{wand:0,only:[0],needs:'gap',learn:{1:{flag:'view',cp:5,first:'valk',lines:TALK1.valk},2:{flag:'beam',cp:10,first:'maiden',lines:TALK1.maiden}}},
- ops:[[0,40,447,45,8],[0,34,21,39,8],[22,36,24,39,8],[25,34,32,39,8],[33,38,40,39,8],[41,34,54,39,8],[0,0,0,33,8],
+ ops:[[0,40,639,45,8],[0,34,21,39,8],[22,36,24,39,8],[25,34,32,39,8],[33,38,40,39,8],[41,34,54,39,8],[0,0,0,33,8],
   [12,33,13,33,8],[17,32,18,33,8],[33,36,33,36,2],
   [49,20,50,30,8],[55,28,69,39,8],[64,10,65,24,8],[70,18,96,39,8],[87,9,93,14,8],
   [97,27,102,27,3],[97,28,102,39,8],[103,18,108,39,8],[109,27,114,27,3],[109,28,114,39,8],[115,18,121,39,8],
@@ -135,17 +138,19 @@ const LEVELS=[
   [241,0,242,23,8],[243,15,246,16,4],[247,15,261,39,8],                              // climb as Ninja, break the lid as Valkyrie
   [262,23,267,23,3],[262,24,267,39,8],[268,15,283,39,8],[274,0,275,11,8],[274,12,275,14,4],[284,23,291,23,3],[284,24,291,39,8],[292,15,331,39,8],
   [332,23,338,23,3],[332,24,338,39,8],[339,15,365,39,8],[350,0,351,11,8],[350,12,351,14,4], // a jump through a beam, a crystal door
-  [366,23,373,23,3],[366,24,373,39,8],[374,15,447,39,8],[444,0,447,14,8]],                 // a gap for Ninja, then the closed fight, the fallen girls and the android's arena
- boss:{kind:'droid',from:414,shut:[412,0,14],y:15,lo:414.5,hi:442.5},fallen:[[402.5,15,1,'#4d5590'],[405,15,-1,'#8c1735'],[407.6,15,1,'#5f5a9c']],
+  [366,23,373,23,3],[366,24,373,39,8],[374,15,461,39,8],[444,0,444,14,5],
+  [462,23,465,23,3],[462,24,465,39,8],[466,15,487,39,8],[474,13,475,14,8],[488,23,493,23,3],[488,24,493,39,8],[494,15,524,39,8],[504,13,512,14,8], // the run out of the city
+  [525,23,530,23,3],[525,24,530,39,8],[531,15,545,39,8],[546,15,639,39,1],[639,0,639,14,1]],                 // a gap for Ninja, then the closed fight, the fallen girls and the android's arena
+ boss:{kind:'droid',from:414,shut:[412,0,14],exit:[444,0,14],y:15,lo:414.5,hi:442.5,run:14,slow:[566,590]},fallen:[[402.5,15,1,'#4d5590'],[405,15,-1,'#8c1735'],[407.6,15,1,'#5f5a9c']],
  beams:[[305.5,0,14],[335.5,0,22]],rooms:[[381,396,0,14]],
- cp:[[3,34],[44,34],[74,18],[118,18],[141,12],[175,15],[198,15],[215,27],[250,15],[296,15],[310,15],[343,15],[377,15],[410,15]],goal:[440,15],
+ cp:[[3,34],[44,34],[74,18],[118,18],[141,12],[175,15],[198,15],[215,27],[250,15],[296,15],[310,15],[343,15],[377,15],[410,15],[447,15]],goal:[592,15],
  en:[['bell',81,17.5],['bell',90,17.5],['bell',99.8,15.7],['bell',111.8,15.5],['bell',133.1,17.5],['bell',149.8,10],['bell',158,14.5],['bell',161,14.5],
   ['mute',181,15],['mute',225,27],['bell',229,25.5],['mute',233,27],['mute',257,15],['bell',265,12.5],['mute',279,15],
   ['horn',328,15],['mute',356,15],['horn',363,15],['mute',386,15],['bell',389,12.5],['horn',393,15],['droid',436,11.9]],
  gems:[[17.5,30],[37.5,31.5],[52.5,24],[67.5,15],[105.5,16.5],[125.5,15.2],[135.5,9],[150,12.6],[191,11.5],[214.5,21],[229,23.5],[244.5,19.5],[288,11.5],[335.5,11],[370,11.5]],
  hint:[[6,29.5,'{left} {right} to move'],[12.5,28.5,'{jump} to jump'],[29.5,31.4,'Hold {act}, then let go',{on:'gap',off:'know'}],[45.5,30.4,'Hold toward a wall, then {jump}',{on:'wall',off:'up'}],[84.5,13.6,'{act} to throw a star'],[166.5,10.4,'{c1} to switch to Valkyrie',{on:'view',off:'valk'}],[166.5,10.4,'{act} to swing the greatsword',{on:'valk',off:'broke'}],[184,10.4,'{c0} to switch back to Ninja',{on:'gap2',off:'over'}],[301,10.4,'{c2} to switch to Iron Maiden',{on:'beam',off:'maiden'}],[301,10.4,'Hold {act} and walk through',{on:'maiden',off:'through'}],[318,10.4,'{act} just before the shot lands',{on:'shot',off:'leap'}]],
  beats:[{zone:[33,36.5,41,40],flag:'gap',lines:TALK1.gap},{zone:[28,30,33.5,35],wait:3.5,flag:'gap',lines:TALK1.gap},{zone:[46,28,55,35],flag:'wall',lines:TALK1.wall},{zone:[55,20,62,29],flag:'up'},{zone:[83.5,10,88,19],flag:'crow',lines:TALK1.crow},{zone:[163,5,171,16],flag:'view',lines:TALK1.view},
-  {zone:[172,5,186,16],flag:'broke'},{zone:[181,5,187,16],flag:'gap2',lines:TALK1.gap2},{zone:[195,5,202,16],flag:'over'},{zone:[206,5,217,16],flag:'floor',lines:TALK1.floor},{zone:[241,20,247,28],flag:'lid',lines:TALK1.lid},{zone:[299,0,305.5,16],flag:'beam',lines:TALK1.beam},{zone:[306,0,314,16],flag:'through'},{zone:[313,0,328,16],flag:'shot',lines:TALK1.shot},{zone:[328.5,0,332.5,16],flag:'leap',lines:TALK1.leap},{zone:[398,0,401.5,16],flag:'close',lines:TALK1.end},{zone:[402,0,409,16],flag:'fallen',lines:TALK1.fallen},{zone:[414,0,444,16],flag:'fight',lines:TALK1.fight}],
+  {zone:[172,5,186,16],flag:'broke'},{zone:[181,5,187,16],flag:'gap2',lines:TALK1.gap2},{zone:[195,5,202,16],flag:'over'},{zone:[206,5,217,16],flag:'floor',lines:TALK1.floor},{zone:[241,20,247,28],flag:'lid',lines:TALK1.lid},{zone:[299,0,305.5,16],flag:'beam',lines:TALK1.beam},{zone:[306,0,314,16],flag:'through'},{zone:[313,0,328,16],flag:'shot',lines:TALK1.shot},{zone:[328.5,0,332.5,16],flag:'leap',lines:TALK1.leap},{zone:[398,0,401.5,16],flag:'close',lines:TALK1.end},{zone:[402,0,409,16],flag:'fallen',lines:TALK1.fallen},{zone:[414,0,444,16],flag:'fight',lines:TALK1.fight},{zone:[566,0,639,16],flag:'slow',lines:TALK1.slow}],
  guide:[{at:[5.4,34],near:1.6},{at:[28,34],near:3},{at:[43,34],near:3,until:['gap','know']},{at:[30,34],until:['know']},{at:[47,34],near:3},
   {at:[57.5,28],near:2,up:53,show:{zone:[46,28,55,35],wait:8,path:[[53.8,33.9],[54.6,31.6],[51.4,30],[54.6,28.4],[51.4,26.8],[56,27]]}},
   {at:[62,28],near:3},{at:[72.5,18],near:2,up:68,show:{zone:[63,15,70,29],wait:8,path:[[68.8,27.9],[69.6,25.6],[66.4,23.8],[69.6,22],[66.4,20.2],[69.6,18.4],[66.4,16.8],[71,17]]}},
@@ -317,7 +322,8 @@ const ES={mute:[22,20],bell:[24,24],horn:[26,34],brute:[40,56],snatch:[24,22],wa
 /* the android. Every number to tune is here: seconds, pixels, half hearts. half: the share of health where phase 1 ends. p2: below that it stands on the ground, glows, and takes only `armor` of each hit */
 const DR={hp:80,half:.5,air:62,drift:130,rest:.9,down:2,               // hover height, drift speed, pause between attacks, how long a parried rocket grounds it
   rocket:{aim:.7,v:205,turn:1.5,back:470},hammer:{wind:.75,reach:84,high:40,low:1.1},bomb:{n:4,gap:.15,fly:.7,fuse:2.2,r:46},yoru:{every:5,dmg:2},
-  p2:{armor:.65,change:2.2,rest:.8,walk:70,down:2.5,volley:{aim:.6,gap:.45,fan:.25},laser:{wind:.9,on:.5,top:26,low:10},strike:{n:5,warn:1.3,gap:.18,r:32,space:60},charge:{wind:.75,v:520,high:42,daze:1.4}}};
+  p2:{armor:.65,change:2.2,rest:.8,walk:70,down:2.5,volley:{aim:.6,gap:.45,fan:.25},laser:{wind:.9,on:.5,top:26,low:10},strike:{n:5,warn:1.3,gap:.18,r:32,space:60},charge:{wind:.75,v:520,high:42,daze:1.4}},
+  run:{time:30,crawl:.14,hold:6}};                                       // the self-destruct: seconds on the clock, her slowest speed, longest time in the slow part
 function useLevel(l){LV=l;W=l.w;H=l.h;CP=l.cp;GOAL={x:l.goal[0]*T,y:l.goal[1]*T};NOTES=l.gems.map(([x,y])=>({x:x*T,y:y*T}));HINT=l.hint;
   BEAMS=(l.beams||[]).map(([x,a,b,o])=>({x:x*T,hx:x*T,y0:a*T,y1:(b+1)*T,on:1,...o&&{o}}));newRun()}
 /* beams run on the level clock. on: 1 live, .5 about to switch on, 0 off */
@@ -346,17 +352,18 @@ function stepNpc(p,dt){(LV.npc||[]).forEach((q,k)=>{const X=q.at[0]*T,Y=q.at[1]*
   if(S.cap){const t=S.cap.t+dt;S.cap=t<capT(S.cap.l[0])?{l:S.cap.l,t}:S.cap.l.length>1?{l:S.cap.l.slice(1),t:0}:null}}
 /* the 40th battle: flags, Yoru as a guide, and her arrows */
 const inZone=(p,[a,b,c,d])=>p.x>=a*T&&p.x<=c*T&&p.y>=b*T&&p.y<=d*T;
-const canWear=c=>!LV.kit||!!S.flag.know&&(LV.kit.only.includes(c)||!!S.flag[LV.kit.learn?.[c]?.flag]);
+const canWear=c=>S.carry?c===0:!LV.kit||!!S.flag.know&&(LV.kit.only.includes(c)||!!S.flag[LV.kit.learn?.[c]?.flag]);
 const setFlag=(n,l)=>{if(S.flag[n])return;S.flag={...S.flag,[n]:1};if(l){S.cap=null;caption(l)}};
 function stepBeats(p,dt){(LV.beats||[]).forEach((b,k)=>{if(S.flag[b.flag]||!inZone(p,b.zone))return;S.zt[k]=(S.zt[k]||0)+dt;if(S.zt[k]>=(b.wait||0))setFlag(b.flag,b.lines)});
-  if(LV.end&&S.flag[LV.end]&&!S.cap&&!S.win){S.win=true;fx('win')}}
+  if(LV.end&&S.flag[LV.end]&&!S.cap&&!S.win){S.win=true;fx(LV.outro?'outro':'win')}}
 const NEARBY=52;
 const newGuide=()=>LV.guide?{k:0,x:LV.guide[0].at[0]*T,y:LV.guide[0].at[1]*T,f:-1,fly:0,stuck:0,show:-1,ry:CP[S?.cp||0][1]*T}:null;
 function stepGuide(p,dt){if(!LV.guide)return;const g=S.g={...S.g},L=LV.guide;
   for(let q=L[g.k];q&&g.k<L.length-1;q=L[g.k]){const ok=q.with?p.x>q.with*T:q.until?q.until.some(n=>S.flag[n]):p.x>(q.at[0]-q.near)*T&&p.y<=q.at[1]*T+30;if(!ok)break;g.k++;g.stuck=0;g.show=-1}
   const q=L[g.k];let tx,ty,v=Math.max(250,abs(p.vx)+90);
   if(p.ground)g.ry=p.y;let stand=1;
-  if(q.with){tx=p.x-34;ty=p.y-34;stand=0}
+  if(S.carry){tx=p.x-120;ty=p.y-96;stand=0} // she follows, and Melody does not notice
+  else if(q.with){tx=p.x-34;ty=p.y-34;stand=0}
   else if(q.up&&p.y>q.at[1]*T+30&&abs(p.x-q.up*T)<5*T){tx=q.up*T;ty=Math.max(p.y-58,q.top?q.top*T:q.at[1]*T-20);stand=0} // leads the climb
   else{tx=q.at[0]*T;ty=q.at[1]*T;const far=q.back||Math.hypot(tx-p.x,ty-p.y)>NEARBY;
     if(far){tx=p.x+(q.back?-40:(sgn(tx-p.x)||1)*NEARBY);const fl=floorNear(tx,g.ry);if(fl==null){ty=g.ry-16;stand=0}else ty=fl}}
@@ -371,6 +378,7 @@ function stepGuide(p,dt){if(!LV.guide)return;const g=S.g={...S.g},L=LV.guide;
 function stepLevel(p,dt){stepBeats(p,dt);stepGuide(p,dt);
   (LV.rooms||[]).forEach(([a,b,u=0,v=17],k)=>{if(S.rooms[k]===0&&p.x>(a+1)*T+10&&p.x<b*T-10&&p.y>u*T&&p.y<=(v+1)*T){S.rooms[k]=1;shutter(a,u,v,1);shutter(b,u,v,1);fx('shut')}
     if(S.rooms[k]===1&&!S.en.some(e=>e.room===k&&e.dead<=0)){S.rooms[k]=2;shutter(a,u,v,0);shutter(b,u,v,0);fx('open')}});
+  if(LV.boss?.run)stepRun(p,dt);
   stepBridges(p,dt);stepNpc(p,dt);
   const q=LV.boss?.shut;if(q&&!S.shut&&p.x>LV.boss.from*T-10){S.shut=true;gate(...q,5);fx('shut')}
   if(LV.water){const w=LV.water,to=w.at[S.cp];S.water-=(S.water>to?3.5:w.rate)*dt;if(p.y>S.water*T+16)die()}}
@@ -380,7 +388,7 @@ let S,quiet=false;
 const fx=(n,...a)=>{if(!quiet)FX[n]?.(...a)};
 const PLAIN=3; // school uniform: no passive. Hold action to raise the wand, let go to become a random costume. She starts and respawns in it, and cannot swap back to it
 function newPlayer(cp){const [cx,cy]=CP[cp];return {x:cx*T,y:cy*T,ox:cx*T,oy:cy*T,vx:0,vy:0,f:1,c:PLAIN,wand:false,wT:0,ground:true,coy:0,jb:0,ab:0,jumping:false,starCd:0,throwT:0,wallT:0,wallD:0,slide:false,lock:0,atk:null,guard:false,gT:0,parT:0,parCd:0,gp:GUARD,gb:0,gr:0,rip:0,hp:MAXHP,inv:0,hurtT:0,drop:0,inBeam:-1}}
-function newRun(){S={p:newPlayer(0),map:buildMap(),en:makeEn(),orb:[],bomb:[],mis:[],star:[],notes:NOTES.map(()=>0),rooms:(LV.rooms||[]).map(()=>0),br:(LV.bridges||[]).map(()=>-1),npc:(LV.npc||[]).map(()=>null),cap:LV.chat?.[0]?{l:LV.chat[0],t:0}:null,told:[],flag:{},zt:{},g:newGuide(),ar:[],shut:false,water:LV.water?.at[0],cp:0,t:0,stop:0,dead:0,win:false,deaths:0,chain:0,chT:0,best:0,lastC:-1}}
+function newRun(){S={p:newPlayer(0),map:buildMap(),en:makeEn(),orb:[],bomb:[],mis:[],carry:0,fuse:0,drag:0,star:[],notes:NOTES.map(()=>0),rooms:(LV.rooms||[]).map(()=>0),br:(LV.bridges||[]).map(()=>-1),npc:(LV.npc||[]).map(()=>null),cap:LV.chat?.[0]?{l:LV.chat[0],t:0}:null,told:[],flag:{},zt:{},g:newGuide(),ar:[],shut:false,water:LV.water?.at[0],cp:0,t:0,stop:0,dead:0,win:false,deaths:0,chain:0,chT:0,best:0,lastC:-1}}
 function cloneS(s){return {...s,p:{...s.p,atk:s.p.atk&&{...s.p.atk,hit:s.p.atk.hit.slice()}},map:s.map.slice(),en:s.en.map(e=>({...e})),orb:s.orb.map(o=>({...o})),bomb:s.bomb.map(o=>({...o})),mis:s.mis.map(o=>({...o})),star:s.star.map(o=>({...o})),notes:s.notes.slice(),rooms:s.rooms.slice(),br:s.br.slice(),npc:s.npc.slice(),told:s.told.slice(),zt:{...s.zt}}}
 const tile=(tx,ty)=>tx<0||tx>=W?1:ty>=H?0:S.map[(ty<0?0:ty)*W+tx];
 const isS=t=>t===1||t===4||t===5||t===6||t===8,isO=t=>t===2||t===7; // solid, one-way
@@ -426,7 +434,7 @@ function startGuard(p){p.ab=0;if(p.gb>0){fx('dud',p);return}
 function hurt(p,dir){
   if(p.inv>0||S.dead>0)return;p.hp-=p.c===2?HIT/2:HIT;p.inv=1.1;p.hurtT=.16;p.vx=dir*190;p.vy=-190;p.ground=false;p.wand=false;p.atk=null;p.guard=false;p.parT=0;p.rip=0;S.chain=0;stop(.07);fx('hurt',p);if(p.hp<=0)die()}
 function die(){if(S.dead>0)return;S.dead=.42;S.deaths++;S.chain=0;fx('die',S.p)}
-function respawn(){S.p=newPlayer(S.cp);if(LV.kit){if(S.cp>0)S.flag={...S.flag,[LV.kit.needs]:1,know:1};for(const l of Object.values(LV.kit.learn||{}))if(S.cp>=l.cp)S.flag={...S.flag,[l.flag]:1,[l.first]:1};if(S.flag.know)S.p.c=LV.kit.wand;S.g=newGuide();S.ar=[]}S.map=buildMap();S.en=makeEn();S.orb=[];S.bomb=[];S.mis=[];S.star=[];if(S.debug===2)for(const e of S.en)if(e.k==='droid'){e.hp=DR.hp*DR.half;e.over=1}S.rooms=S.rooms.map(()=>0);S.br=S.br.map(()=>-1);S.shut=false;S.water=LV.water?.at[S.cp];S.dead=0;S.stop=0;fx('spawn',S.p)}
+function respawn(){S.p=newPlayer(S.cp);if(LV.kit){if(S.cp>0)S.flag={...S.flag,[LV.kit.needs]:1,know:1};for(const l of Object.values(LV.kit.learn||{}))if(S.cp>=l.cp)S.flag={...S.flag,[l.flag]:1,[l.first]:1};if(S.flag.know)S.p.c=LV.kit.wand;S.g=newGuide();S.ar=[]}S.map=buildMap();S.en=makeEn();S.orb=[];S.bomb=[];S.mis=[];S.star=[];if(S.debug===2)for(const e of S.en)if(e.k==='droid'){e.hp=DR.hp*DR.half;e.over=1}S.carry=S.fuse=S.drag=0;if(S.cp===LV.boss?.run)pickUp();S.rooms=S.rooms.map(()=>0);S.br=S.br.map(()=>-1);S.shut=false;S.water=LV.water?.at[S.cp];S.dead=0;S.stop=0;fx('spawn',S.p)}
 function parried(p,x,y){p.parT=.12;p.parCd=0;p.gp=GUARD;p.rip=RIPT;p.inv=Math.max(p.inv,.3);chain();if(!p.ground)p.vy=Math.min(p.vy,-235);stop(.1);fx('parry',x,y)}
 /* returns true when the shield took it */
 function guardHit(p,x,y,dir,cost=1){if(!p.guard||dir===p.f&&abs(x-p.x)>=4)return false; // the shield only covers the front
@@ -439,6 +447,14 @@ function damage(e,n,dir,kb){
   if(e.k=='droid')return droidHit(e,n*power(),0);e.hurt=.12;e.hp-=n*power();if(e.k=='mute'){e.vx=dir*kb;e.stun=Math.max(e.stun,kb>60?.35:.12)}
   if(e.hp<=0){e.dead=e.k=='bell'&&e.room<0?6:1e9;fx('kill',e);if(e.k=='brute'&&LV.boss){gate(...LV.boss.exit,0);fx('open')}}}
 /* keep: health it may not go below, for hits that must not end a phase */
+/* the android on her back: she runs as Ninja, cannot swap or throw, and the clock runs */
+function pickUp(){const p=S.p;for(const e of S.en)if(e.k==='droid')e.dead=1e9;S.flag={...S.flag,down:1,fight:1,half:1};S.cp=LV.boss.run;S.carry=1;S.fuse=S.fuse||DR.run.time;S.orb=[];S.bomb=[];S.mis=[];setCostume(p,0);gate(...LV.boss.exit,0);fx('open')}
+const fear=p=>{const [a,b]=LV.boss.slow;return lerp(1,DR.run.crawl,clamp((p.x/T-a)/(b-a)*1.25,0,1))};
+function stepRun(p,dt){if(!S.fuse)return;const was=Math.ceil(S.fuse),[a,b]=LV.boss.slow,late=S.carry&&p.x>a*T;
+  S.fuse=Math.max(late?2:.001,S.fuse-dt);if(Math.ceil(S.fuse)<was)fx('tick',was-1);
+  if(!S.carry){const e=S.en.find(e=>e.k==='droid');if(!S.cap&&abs(p.x-e.x)<34&&p.ground){pickUp();setFlag('lift',TALK1.lift)}}
+  else if(late&&((S.drag+=dt)>DR.run.hold||p.x>b*T)&&p.ground&&!S.cap){setFlag('taken');return}
+  if(S.fuse<=.001){fx('boom',p.x,p.y-20,120);S.cp=LV.boss.run;die()}}
 function droidHit(e,n,keep){if(e.over||!S.shut)return;const m=e.ph===2?0:DR.hp*DR.half;e.hurt=.12;e.hp=Math.max(m+keep,e.hp-n*(e.ph===2?DR.p2.armor:1));if(e.hp<=m)e.over=1}
 const shielded=(e,dir)=>e.k=='warden'&&e.stun<=0&&dir===-e.d; // a Warden's shield stops anything from the front
 function strike(e,n,dir,kb,x,y,heavy){const armor=e.k=='brute'&&e.stun<=0||shielded(e,dir);fx(armor?'clank':'hit',x,y,heavy);if(armor)e.hurt=.06;else{if(S.p.rip>0){n*=F.rip;S.p.rip=0;fx('riposte',x,y)}damage(e,n,dir,kb)}}
@@ -461,14 +477,14 @@ function step(i){ // i:{x,y,jumpHeld,actHeld,jump,act,swap}
   const A=p.c===0,ix=p.hurtT>0||p.wand&&p.ground?0:i.x,g=grav(); // she stands still while the wand is up
 
   // one action button, three actions
-  if(A&&p.ab>0&&p.starCd<=0&&p.hurtT<=0)throwStar(p,i);
+  if(A&&!S.carry&&p.ab>0&&p.starCd<=0&&p.hurtT<=0)throwStar(p,i);
   if(p.c===1&&p.ab>0&&p.hurtT<=0&&(!p.atk||p.atk.t>=SW.can))swing(p,i);
   if(p.c===2){if(p.ab>0&&p.hurtT<=0)startGuard(p);else if(p.guard&&!i.actHeld&&p.gT<=0)p.guard=false}
 
   // run
   if(ix&&!p.atk&&p.lock<=0)p.f=ix;
   {
-    let max=F.run*(A?F.fast:1);if(p.guard)max*=.5;if(p.ground&&p.atk)max*=.55;
+    let max=F.run*(A?F.fast:1);if(S.carry)max*=fear(p);if(p.guard)max*=.5;if(p.ground&&p.atk)max*=.55;
     const t=ix*max,ov=abs(p.vx)>max+1&&ix===sgn(p.vx);let a;
     if(p.ground)a=ov?1000:!ix?2300:ix!==sgn(p.vx)&&p.vx?3400:2000;
     else a=ov?110:!ix?620:ix!==sgn(p.vx)&&p.vx?2300:1700;
@@ -585,7 +601,7 @@ function stepEnemies(p,dt){
 function stepDroid(e,p,dt,dir){const B=LV.boss,fl=B.y*T,lo=B.lo*T,hi=B.hi*T,go=n=>{e.st=n;e.t=0;e.n=0;e.hit=0},rnd=()=>(e.sd=e.sd*16807%2147483647)/2147483647;
   e.clk+=dt;const up=fl-DR.air+Math.sin(e.clk*2.4)*5;
   if(!S.shut){e.y=up;e.t=0;return}
-  if(e.over){if(e.over===1){e.over=2;go(0);S.orb=[];S.bomb=[];S.mis=[];e.ph===1?setFlag('half',TALK1.half):setFlag('down',TALK1.down);fx('stagger',e.x,e.y)}
+  if(e.over){if(e.over===1){e.over=2;go(0);S.orb=[];S.bomb=[];S.mis=[];e.ph===1?setFlag('half',TALK1.half):(setFlag('down',TALK1.down),S.fuse=DR.run.time);fx('stagger',e.x,e.y)}
     e.stun=0;e.y=toward(e.y,fl,200*dt);if(e.ph===1&&e.t>DR.p2.change){e.ph=2;e.over=0;e.last=0;go(0);fx('rage',e.x,fl-30)}return}
   if((e.ya+=dt)>DR.yoru.every&&S.g){e.ya=0;S.ar=[...S.ar,{i:e.i,t:0,x:S.g.x,y:S.g.y-20}];fx('arrow',S.g.x,S.g.y-20)}
   if(e.stun>0){go(0);e.y=toward(e.y,fl,420*dt);return}
@@ -782,13 +798,16 @@ const FX={
  toss(x,y){burst(x,y,3,CREAM,60,{g:0});tone(260,.1,'square',.06,{to:420})},
  charge(x,y){ring(x,y,COL[1],34,4,.25);tone(520,.12,'square',.07,{to:780})},
  shut(){shk(4);tone(150,.18,'square',.12,{to:60});noise(.12,.2,700)},
+ outro(){startScene(OUTRO)},
+ tick(n){tone(n<6?1320:880,.07,'square',n<6?.12:.07)},
  win(){[0,4,7,12,16,19].forEach((n,j)=>tone(hz(n+3),.6,'triangle',.14,{t:ac?ac.currentTime+j*.1:0}));setTimeout(showWin,700)}
 };
 const shk=n=>{if(!calm)shake=Math.max(shake,n)};
 const VW=640,VH=360;
 function camT(p){return [clamp(p.x+p.f*42+p.vx*.16-VW/2,0,W*T-VW),clamp(cam.ty-VH*.62,0,H*T-VH)]}
 function snapCam(){cam.ty=S.p.y;[cam.x,cam.y]=camT(S.p);cam.ox=cam.x;cam.oy=cam.y}
-function cosmetics(dt){
+function cosmetics(dt){if(S.carry&&S.g&&Math.random()<dt*1.6)parts.push({x:S.g.x+rnd(-20,30),y:S.g.y-rnd(0,30),vx:rnd(-20,10),vy:rnd(10,30),l:1.6,m:1.6,c:'#9a92e6',r:1.6,g:18,k:0}); // black feathers, the only sign of Yoru
+
   const p=S.p;cam.ox=cam.x;cam.oy=cam.y;
   if(p.ground||p.slide||p.y>cam.ty||p.y<cam.ty-105)cam.ty=p.ground||p.slide?p.y:p.y>cam.ty?p.y:p.y+105;
   const [tx,ty]=camT(p);cam.x+=(tx-cam.x)*(1-Math.exp(-5.5*dt));cam.y+=(ty-cam.y)*(1-Math.exp(-(p.vy>300?10:6)*dt));
@@ -928,7 +947,7 @@ function npcs(t){(LV.npc||[]).forEach((q,k)=>{const n=S.npc[k];if(n?.gone)return
 /* Yoru, placeholder: a violet silhouette with black wings, drawn in code until her design is approved */
 function wings(x,y,t,fly){const u=fly?Math.sin(t*11)*7:Math.sin(t*1.6)*1;for(const s of [-1,1])for(let j=0;j<8;j++){const X=Math.round(x+s*(4+j*3))-1,l=j/7,Y=Math.round(y-27-(fly?l*(9+u):l*-3)-(j<4?j*1.5:6)),h=Math.round((fly?17:22)-j*1.7);c.fillStyle='#9a92e6';c.fillRect(X-(s>0?0:1),Y-1,4,h+2);c.fillStyle='#17132e';c.fillRect(X,Y,3,h)}}
 function yoru(x,y,f,fly,t){const A=art('heroine');wings(x,y,t,fly);if(A)blit(fly?timed(A.apex||A.jump,t):timed(A.idle,t),snap(x),snap(y),f,'#7a70cf');else{c.fillStyle='#7a70cf';c.fillRect(x-5,y-36,10,36)}}
-function guideDraw(t){const g=S.g;if(!g)return;yoru(g.x,g.y-(g.fly?2:0),g.f,g.fly,t);
+function guideDraw(t){const g=S.g;if(!g)return;if(S.carry)c.globalAlpha=.3;if(g.held)carried(g.x,g.y-8,1,t);yoru(g.x,g.y-(g.fly?2:0),g.f,g.fly,t);c.globalAlpha=1;
   for(const a of S.ar){const e=S.en[a.i],q=Math.min(1,a.t/.2),Y=e.y-(e.k==='droid'?30:12),n=Math.hypot(e.x-a.x,Y-a.y)||1,ux=(e.x-a.x)/n,uy=(Y-a.y)/n;for(let j=0;j<16;j++){c.fillStyle=j<4?CREAM:'#9a92e6';c.fillRect(Math.round(a.x+ux*(n*q-j*2)),Math.round(a.y+uy*(n*q-j*2)),2,2)}}}
 function newFoe(e,t){const b=(q,x,y,w,h)=>{c.fillStyle=e.hurt>0?CREAM:q;c.fillRect(Math.round(x),Math.round(y),w,h)};
   if(e.k=='snatch'){const up=e.y-e.hy;b('#4d5590',-1,-22-up,2,up+2);const o=e.st===1||e.st===2,g=o?5:0;
@@ -953,7 +972,9 @@ function droid(e,t){const st=e.stun>0||e.over,b=(q,x,y,w,h)=>{c.fillStyle=e.hurt
   b(INK,-10,-60,20,17);b(L,-8,-58,16,13);b(INK,-4,-54,13,6);b(eye,2,-53,5,4);b(INK,-2,-65,3,6);b(eye,-2,-67,3,3);
   const aim=e.st===1||e.st===5,k=aim?Math.min(1,e.t/DR.rocket.aim):0;b(INK,12,-42,aim?24:14,13);b(L,13,-40,aim?20:10,9);if(aim){b(k>.6&&Math.floor(t*20)%2?'#fff':'#f7b52c',32,-39,4,7)} // rocket arm
   const a=e.st===2?lerp(.3,-1.1,Math.min(1,e.t/.4)):e.st===3?lerp(-1.1,1.75,Math.min(1,e.t/.1)):st?2.2:.5;
-  c.save();c.translate(-10,-34);if(e.st===2||e.st===3)c.translate(14,0);c.rotate(a);b(INK,-3,-50,6,52);b('#a9bdd8',-1,-48,2,48);b(INK,-14,-64,28,20);b(e.st===2?COL[1]:'#f7b52c',-12,-62,24,16);b('#ffe9b0',-12,-62,24,3);c.restore()}
+  if(e.held)return;c.save();c.translate(-10,-34);if(e.st===2||e.st===3)c.translate(14,0);c.rotate(a);b(INK,-3,-50,6,52);b('#a9bdd8',-1,-48,2,48);b(INK,-14,-64,28,20);b(e.st===2?COL[1]:'#f7b52c',-12,-62,24,16);b('#ffe9b0',-12,-62,24,3);c.restore()}
+function carried(x,y,f,t){c.save();c.translate(Math.round(x),Math.round(y));c.scale(f,1);c.rotate(-1.35);c.translate(0,26);c.scale(.8,.8);droid({d:1,st:0,stun:1,over:2,hp:0,ph:1,hurt:Math.floor(t*(S.fuse<8?8:3))%2&&Math.floor(t*30)%3===0?1:0,t:0,x:0,y:0,held:1},t);c.restore()}
+function fuseClock(){if(!S.fuse||S.dead>0)return;const n=S.fuse.toFixed(1);hudText(n,VW/2,12,{fg:S.fuse<8?'#ff5b78':'#ffd84a',ol:'#141838',align:'center',z:3})}
 function rocket(o,x,y){c.save();c.translate(Math.round(x),Math.round(y));c.rotate(o.a);const q=(f,a,b,w,h)=>{c.fillStyle=f;c.fillRect(a,b,w,h)};q(INK,-10,-5,20,10);q(o.r?'#ffd84a':'#e2204a',-8,-3,13,6);q(CREAM,5,-3,4,6);q('#f7b52c',-16-Math.floor(o.t*30)%3*2,-2,7,4);q('#fff',-12,-1,3,2);c.restore()}
 function bomb(b,x,y){const u=b.on?b.t/DR.bomb.fuse:0,hot=b.on&&Math.floor(b.t*(4+u*14))%2;x=Math.round(x);y=Math.round(y);
   if(b.on){c.globalAlpha=.18+.3*u;pring(x,y-6,DR.bomb.r,1,'#ff5b78');c.globalAlpha=1}
@@ -962,7 +983,7 @@ function strikes(t){const k=DR.p2.strike;for(const m of S.mis){const u=clamp(m.t
     c.globalAlpha=.2+.25*u;c.fillStyle=COL[1];c.fillRect(x-k.r,y-44,k.r*2,44);c.globalAlpha=1;c.fillStyle=on?'#ffe1e6':COL[1];c.fillRect(x-k.r,y-3,k.r*2,3);for(const a of [-1,1])c.fillRect(x+a*k.r-1,y-12,2,12);c.fillRect(x-1,y-20,2,8);c.fillRect(x-4,y-15,8,2);
     const left=m.at-m.t;if(left<.4)rocket({a:PI/2,t:m.t,r:0},x,y-left*900)}}
 function fallen(){for(const [x,y,f,col] of LV.fallen||[]){const A=art('heroine');c.save();c.translate(x*T+14*f,y*T-12);c.rotate(-PI/2*f);if(A)blit(A.idle[0],0,0,f,col);else{c.fillStyle=col;c.fillRect(-5,-36,10,36)}c.restore()}}
-function bossBar(){const e=LV.boss?.kind==='droid'&&S.shut&&S.en.find(e=>e.k==='droid');if(!e)return;const w=220,x=Math.round(VW/2-w/2),y=26;
+function bossBar(){const e=LV.boss?.kind==='droid'&&S.shut&&S.en.find(e=>e.k==='droid');if(!e||e.hp<=0||e.dead>0)return;const w=220,x=Math.round(VW/2-w/2),y=26;
   hudText('Android',VW/2,11,{ol:'#141838',align:'center'});c.fillStyle='#141838';c.fillRect(x-2,y-2,w+4,10);c.fillStyle='#4a2547';c.fillRect(x,y,w,6);c.fillStyle=e.hurt>0?CREAM:e.stun>0?'#ffd84a':e.ph===2?'#ff8a3c':'#e2204a';c.fillRect(x,y,Math.round(w*e.hp/DR.hp),6);c.fillStyle=CREAM;c.fillRect(x+Math.round(w*DR.half)-1,y-2,2,10)}
 function carriage(x,y,X,Y){const o=(a,b)=>tile(x+a,y+b)!==6,b=(q,a,d,w,h)=>{c.fillStyle=q;c.fillRect(X+a,Y+d,w,h)};b('#3d5378',0,0,T,T);
   if(!o(0,-1)&&(x%3)&&!o(0,1)&&o(0,-2)){b('#252c56',1,3,18,12);b('#36437a',3,5,14,3)}
@@ -1040,7 +1061,7 @@ function draw(al,now){
   for(const g of ghosts){c.globalAlpha=g.l*2.2;girl(g.x,g.y,g.f,{c:g.c,flat:COL[g.c]})}c.globalAlpha=1;
   if(S.dead<=0){
     const blink=p.inv>0&&p.hurtT<=0&&!p.guard&&Math.floor(t*16)%2&&S.chain===0;c.globalAlpha=blink?.45:1;
-    if(scene?.lie){c.save();c.translate(ipx+14,ipy-5);c.rotate(-PI/2);c.translate(-ipx,-ipy);girl(ipx,ipy,1,{c:p.c});c.restore()}else{tails(ipx-p.x,ipy-p.y);girl(ipx,ipy,p.f,{c:p.c,glow:clamp(an.sw/.16,0,1),flat:p.hurtT>.1||an.sw>.22&&!girlArt(p.c)?'#fff':null})}c.globalAlpha=1;
+    if(scene?.lie){c.save();c.translate(ipx+14,ipy-5);c.rotate(-PI/2);c.translate(-ipx,-ipy);girl(ipx,ipy,1,{c:p.c});c.restore()}else{if(S.carry)carried(ipx-p.f*4,ipy-34,p.f,t);tails(ipx-p.x,ipy-p.y);girl(ipx,ipy,p.f,{c:p.c,glow:clamp(an.sw/.16,0,1),flat:p.hurtT>.1||an.sw>.22&&!girlArt(p.c)?'#fff':null})}c.globalAlpha=1;
     if(p.guard&&pix){const hot=p.parT>0,r=hot?28:24;c.globalAlpha=hot?1:.55;for(const f of [-1,1]){const m=f*p.f>0?.9:.35;parc(ipx,ipy-15,r,f>0?-m:PI-m,f>0?m:PI+m,hot?3:2,hot?'#ffe08a':PALE[2])}c.globalAlpha=1}
     else if(p.guard){const r=23+(p.parT>0?4:0);c.globalAlpha=p.parT>0?.95:.5;c.strokeStyle=p.parT>0?'#fff':PALE[2];c.lineWidth=p.parT>0?3.5:2;ell(ipx,ipy-15,r,r);c.stroke();c.globalAlpha=1}
     if(p.rip>0&&pix){const q=p.rip/RIPT;parc(ipx,ipy-15,29,-PI/2,-PI/2+TAU*q,4,INK);parc(ipx,ipy-15,29,-PI/2,-PI/2+TAU*q,2,GOLD)}
@@ -1058,22 +1079,38 @@ function draw(al,now){
   if(S.cap&&started){const [who,q]=S.cap.l[0];c.globalAlpha=clamp(S.cap.t*6,0,1);dialogue(who,q);c.globalAlpha=1}
   else if(small&&started&&S.dead<=0){let h=null,d=200;for(const q of HINT)if(abs(q[0]*T-p.x)<d&&tipOn(q[3])){d=abs(q[0]*T-p.x);h=q}if(h){c.globalAlpha=clamp((200-d)/40,0,1);pixLabel(say(h[2]),VW/2,VH-16);c.globalAlpha=1}} // small screens: nearest hint only, clear of the hearts and buttons
   if(!started){const q=[PLAIN,0,1,2][Math.floor(t/1.6)%4],z=pix?5:5.2,a=S.p.c;S.p.c=q;if(q!==titleC){titleC=q;titleT=t}c.save();c.fillStyle=COL[q];if(pix){c.save();c.translate(470,190);c.scale(4,4);pdisc(0,0,32,COL[q]);c.restore()}else{c.globalAlpha=.9;ell(470,190,128,128);c.fill();c.globalAlpha=1}c.translate(470,290);c.scale(z,z);tails(-p.x,-p.y);girl(0,0,p.f,{c:q,glow:clamp((.3-(t-titleT))/.16,0,1),flat:t-titleT<.09&&!girlArt(q)?'#fff':null});c.restore();S.p.c=a}
-  else if(!scene){hud(t);if(glyph&&sheet)bossBar();if(S.t<2.4&&S.cp===0&&glyph&&pix&&sheet){const z=uiZ(),n=LV.hidden?LV.name:`${chapterOf(LV).levels.indexOf(LV)+1}. ${LV.name}`;c.globalAlpha=clamp((2.4-S.t)*2,0,1);for(const [q,y,g] of [[LV.hidden?'':chapterOf(LV).name,88,1],[n,102,2]])hudText(q,(VW-textW(q)*g*z)/2,y,{ol:'#141838',z:g*z});c.globalAlpha=1}}}
+  else if(!scene){hud(t);if(glyph&&sheet){bossBar();fuseClock()}if(S.t<2.4&&S.cp===0&&glyph&&pix&&sheet){const z=uiZ(),n=LV.hidden?LV.name:`${chapterOf(LV).levels.indexOf(LV)+1}. ${LV.name}`;c.globalAlpha=clamp((2.4-S.t)*2,0,1);for(const [q,y,g] of [[LV.hidden?'':chapterOf(LV).name,88,1],[n,102,2]])hudText(q,(VW-textW(q)*g*z)/2,y,{ol:'#141838',z:g*z});c.globalAlpha=1}}}
 let titleC=-1,titleT=0;
 /* ───────── opening scene: play waits. Jump or action moves on, Enter or the button skips it ───────── */
 let scene=null;
 const SHOTS=[['run',0,TALK1.run],['click',.7],['boom',1],['fall',2.7],['black',1.3],['wake',0,TALK1.wake]];
-function startScene(){scene={n:0,t:0,T:0,l:0,lt:0,lie:false};sceneBtn()}
+/* the closing scene: Yoru takes the android and flies up. PLACEHOLDER staging and lines */
+const OUTRO=[['reach',.7],['take',0,TALK1.take],['lift',1.5],['rise',3],['burst',3.2],['after',0,TALK1.after],['alone',2.6]];
+function startScene(s=SHOTS){clearKeys();scene={s,n:0,t:0,T:0,l:0,lt:0,lie:false};sceneBtn()}
 const sceneBtn=()=>{$('skip').hidden=!scene||paused};
-function endScene(){if(!scene)return;scene=null;sceneBtn();clearKeys();snapCam()}
-function stepScene(d){const i=read(),q=scene,[name,len,lines]=SHOTS[q.n];q.t+=d;q.T+=d;q.lt+=d;let next=false;
+function endScene(){if(!scene)return;const out=scene.s===OUTRO;scene=null;sceneBtn();clearKeys();snapCam();if(out)FX.win()}
+function stepScene(d){const i=read(),q=scene,[name,len,lines]=q.s[q.n];q.t+=d;if(q.s===OUTRO)stageOutro(name,q,d);q.T+=d;q.lt+=d;let next=false;
   if(lines){const t=1.7+lines[q.l][1].length*.06;if((i.jump||i.act)&&q.lt>.25||q.lt>t){if(++q.l>=lines.length)next=true;q.lt=0}}else next=q.t>len;
-  q.lie=name==='wake'&&q.l<1&&!next;if(next){if(++q.n>=SHOTS.length)return endScene();q.t=q.lt=q.l=0;const a=SHOTS[q.n][0];q.lie=a==='wake';
-    if(a==='click'){tone(1400,.06,'square',.12);tone(1400,.06,'square',.12,{t:ac?ac.currentTime+.25:0})}if(a==='boom'){noise(.5,.5,500,{to:90});tone(90,.7,'sine',.4,{to:30})}if(a==='fall')noise(.5,.12,900,{to:300})}
+  q.lie=name==='wake'&&q.l<1&&!next;if(next){if(++q.n>=q.s.length)return endScene();q.t=q.lt=q.l=0;const a=q.s[q.n][0];q.lie=a==='wake';
+    if(a==='click'){tone(1400,.06,'square',.12);tone(1400,.06,'square',.12,{t:ac?ac.currentTime+.25:0})}if(a==='boom'){noise(.5,.5,500,{to:90});tone(90,.7,'sine',.4,{to:30})}if(a==='fall')noise(.5,.12,900,{to:300});if(a==='lift'||a==='rise')noise(.5,.2,500,{to:2200});if(a==='burst'){for(const k of [0,.35,.7])noise(.5,.45,700,{to:60,t:ac?ac.currentTime+k:0});tone(70,1.6,'sine',.5,{to:24})}}
   else if(name==='wake')an.idle+=d}
+function stageOutro(name,q,d){const p=S.p,g=S.g;an.idle+=d;if(!g)return;p.vx=0;p.ox=p.x;p.oy=p.y;g.f=-1;g.fly=1;
+  if(name==='reach'){if(q.t-d<=0){g.x=p.x+150;g.y=p.y-130}const k=1-Math.exp(-9*d);g.x+=(p.x+30-g.x)*k;g.y+=(p.y-26-g.y)*k}
+  else if(name==='take'){S.carry=0;g.held=1;S.fuse=0;g.x+=(p.x+44-g.x)*(1-Math.exp(-5*d));g.y=p.y-30+Math.sin(q.T*3)*3}
+  else if(name==='lift'){g.f=1;g.y-=(60+q.t*520)*d}
+  else{g.held=0;g.y=-999}}
 function roof(y,off){for(let x=-1;x<33;x++)for(let j=0;j*T+y<VH;j++){const X=x*T-off%T,Y=y+j*T,b=(q,a,d,w,h)=>{c.fillStyle=q;c.fillRect(Math.round(X+a),Y+d,w,h)},k=x+Math.floor(off/T);b('#2a2f55',0,0,T,T);b('#22264a',0,9,T,1);b('#22264a',(k+j)%2?4:14,0,1,9);if(!j){b('#8b93c4',0,0,T,2);b('#4d5590',0,2,T,3)}}}
-function drawScene(now){const q=scene,[name,len,lines]=SHOTS[q.n],t=q.t,tt=now/1000,N=art('ninja'),G=art('heroine');
-  if(name==='wake'){draw(1,now);const o=clamp(1-t*1.1,0,1);if(o>0){c.globalAlpha=o;c.fillStyle='#0b0d20';c.fillRect(0,0,VW,VH);c.globalAlpha=1}}
+function drawScene(now){const q=scene,[name,len,lines]=q.s[q.n],t=q.t,tt=now/1000,N=art('ninja'),G=art('heroine');
+  if(q.s===OUTRO&&!['rise','burst'].includes(name)){draw(1,now);if(name==='after'||name==='alone'){ // what is left: a warm sky and feathers
+      c.setTransform(K,0,0,K,0,0);const o=name==='after'?clamp(1-t*.9,0,1):0;if(o){c.globalAlpha=o;c.fillStyle='#fff1da';c.fillRect(0,0,VW,VH)}
+      for(let k=0;k<9;k++){const u=q.T*(.05+k*.006)+k*.37,X=70+k*62+Math.sin(q.T*1.3+k)*14,Y=(u%1)*222;c.globalAlpha=.9;c.fillStyle='#9a92e6';c.fillRect(Math.round(X)-1,Math.round(Y)-1,7,4);c.fillStyle='#17132e';c.fillRect(Math.round(X),Math.round(Y),5,2)}
+      c.globalAlpha=name==='alone'?clamp((t-.8)/1.5,0,1):0;c.fillStyle='#0b0d20';c.fillRect(0,0,VW,VH);c.globalAlpha=1}}
+  else if(name==='rise'||name==='burst'){c.setTransform(K,0,0,K,0,0);const up=name==='rise'?t/3:1;c.fillStyle='#0b0d24';c.fillRect(0,0,VW,VH);
+      for(let k=0;k<70;k++){const z=1+k%3,X=(k*97)%VW,Y=((k*61)+up*260*z*(calm?.3:1))%VH;c.fillStyle=k%4?'#5a63a0':CREAM;c.fillRect(X,Math.round(Y),z>2?2:1,z>2?2:1)}
+      const g=Math.round(VH-40+up*150);c.fillStyle='#151e40';for(let k=0;k<22;k++)c.fillRect(k*30,g-((k*53)%46),26,200);
+      if(name==='rise'){const s=1,X=320,Y=Math.round(230-up*110);for(let j=1;j<12;j++){c.globalAlpha=.5-j*.04;c.fillStyle='#9a92e6';c.fillRect(X-1,Y+j*11,3,7)}c.globalAlpha=1;S.fuse=1;carried(X,Y-10,1,tt);S.fuse=0;yoru(X,Y,1,1,tt)}
+      else{const e=1-(1-Math.min(1,t/1.1))**3;for(const [m,col] of [[1,'#8a3350'],[.8,'#e2204a'],[.6,'#f7b52c'],[.38,'#ffe9b0'],[.18,'#fff']])pdisc(320,120,Math.round(300*e*m),col);c.globalAlpha=clamp((t-1.3)/1.5,0,1);c.fillStyle='#fff1da';c.fillRect(0,0,VW,VH);c.globalAlpha=1}}
+  else if(name==='wake'){draw(1,now);const o=clamp(1-t*1.1,0,1);if(o>0){c.globalAlpha=o;c.fillStyle='#0b0d20';c.fillRect(0,0,VW,VH);c.globalAlpha=1}}
   else{c.setTransform(K,0,0,K,0,0);const y=250,mx=340;
     if(name==='black'){c.fillStyle='#0b0d20';c.fillRect(0,0,VW,VH)}
     else if(name==='fall'){back(1200,300);const s=q.t*(calm?120:420);c.fillStyle='#1d2147';c.fillRect(0,0,150,VH);c.fillRect(490,0,150,VH);c.fillStyle='#262b58';for(let k=-1;k<5;k++)for(const x of [24,84,516,576]){const Y=Math.round(k*90-s%90);c.fillRect(x,Y,34,46)}
@@ -1092,7 +1129,7 @@ const WHO={Melody:'#ffe08a',Yoru:'#b9b2ff','Xiao Xiao':'#ff8fa3','Group chat':'#
 function portrait(who,x,y,n){pbox(x,y,n,n,CREAM);pbox(x+1,y+1,n-2,n-2,who==='Yoru'?'#2a2456':who==='Xiao Xiao'?'#3a1630':'#26305e');
   c.save();c.beginPath();c.rect(x+2,y+2,n-4,n-4);c.clip();
   if(who==='Group chat'){c.fillStyle='#a8f5e4';c.fillRect(x+9,y+10,n-22,13);c.fillRect(x+12,y+23,4,4);c.fillStyle=CREAM;c.fillRect(x+15,y+27,n-22,10);c.fillRect(x+n-13,y+37,4,3)}
-  else{const C=who==='Melody'?(scene&&SHOTS[scene.n][0]==='run'?0:S.p.c):PLAIN,A=girlArt(C),flat={Yoru:'#7a70cf','Xiao Xiao':'#c22a4f'}[who];c.translate(x+n/2-1,y+n+31);c.scale(2,2);if(who==='Yoru')wings(0,-7,0,0);if(A)blit(A.idle[0],0,0,1,flat,flat?null:dyed(C));
+  else{const C=who==='Melody'?(scene?.s[scene.n][0]==='run'?0:S.p.c):PLAIN,A=girlArt(C),flat={Yoru:'#7a70cf','Xiao Xiao':'#c22a4f'}[who];c.translate(x+n/2-1,y+n+31);c.scale(2,2);if(who==='Yoru')wings(0,-7,0,0);if(A)blit(A.idle[0],0,0,1,flat,flat?null:dyed(C));
     if(flat&&A){const e={Yoru:['#4d4496','#e9e6ff'],'Xiao Xiao':['#7a1230','#ffd9e0']}[who];c.fillStyle=e[0];c.fillRect(-4,-27,11,7);c.fillRect(-3,-20,9,1);c.fillStyle=e[1];for(const X of [-2,4])c.fillRect(X,-25,2,3)}}
   c.restore()}
 function dialogue(who,q){if(!(pix&&sheet))return label(who?`${who}: ${q}`:q,VW/2,VH-20);
@@ -1104,7 +1141,7 @@ function pixHud(t){const p=S.p,z=uiZ(),w=Math.floor(VW/z),NIGHT='#141838',T=hudT
   for(let j=0;j<3;j++){if(!canWear(j))continue;const on=p.c===j,x=8+j*29,y=on?24:26;blit(art('slot')[on?'on':'off'][j],x,y);
     const kn=keyName(bind['c'+j],1);if(!touch){const kw=textW(kn)+6;pbox(x+25-kw+2,y+18,kw,11,NIGHT);pbox(x+25-kw+3,y+19,kw-2,9,on?CREAM:'#a9a3c4');T(kn,x+25-kw+5,y+20,{fg:NIGHT})}}
   const bare=LV.kit&&!S.flag.know,ny=bare?-34:0;T(bare?'Magical girl uniform':NAME[p.c],9,60+ny,{ol:NIGHT});
-  if(!bare||S.flag[LV.kit.needs]){c.translate(0,ny);const kn=touch?'Act':keyName(bind.act),kw=textW(kn)+6;pbox(8,72,kw+2,13,NIGHT);pbox(9,73,kw,11,CREAM);T(kn,12,75,{fg:NIGHT});T(p.wand?'Let go!':DO[p.c],kw+15,75,{ol:NIGHT,fg:p.wand?'#ffd84a':CREAM});c.translate(0,-ny)}
+  if(!bare||S.flag[LV.kit.needs]){c.translate(0,ny);const kn=touch?'Act':keyName(bind.act),kw=textW(kn)+6;pbox(8,72,kw+2,13,NIGHT);pbox(9,73,kw,11,CREAM);T(kn,12,75,{fg:NIGHT});T(p.wand?'Let go!':S.carry?'Carrying the android':DO[p.c],kw+15,75,{ol:NIGHT,fg:p.wand?'#ffd84a':CREAM});c.translate(0,-ny)}
   T(fmt(S.t),w-10,10,{ol:NIGHT,align:'right'});{const g=`${S.notes.reduce((a,b)=>a+b,0)}/${NOTES.length}`;T(g,w-10,25,{ol:NIGHT,align:'right'});blit(art('hudGem').gem[0],w-10-textW(g)-15,22)}
   if(S.chain>1){T(`${S.chain} chain`,w-10,42,{fg:'#ffd84a',ol:NIGHT,align:'right',z:2});pbox(w-92,62,82,6,NIGHT);c.fillStyle='#ff5fae';c.fillRect(w-90,64,Math.round(78*S.chT/2.6),2)}
   c.restore()}
@@ -1141,14 +1178,14 @@ addEventListener('keydown',e=>{
   if(e.ctrlKey||e.metaKey||e.altKey)return;
   if(e.code==='Escape'&&!$('lv').hidden){$('lvx').click();e.preventDefault();return}
   if(scene&&!paused&&e.code==='Enter'){e.preventDefault();endScene();return}
-  if(e.code==='Escape'||e.code==='KeyP'){if(S.win)return;setPause(!paused);e.preventDefault();return}
+  if(e.code==='Escape'||e.code==='KeyP'){if(S.win&&!scene)return;setPause(!paused);e.preventDefault();return}
   if(paused){if(!typing(e)&&(e.code==='Enter'||e.code==='Space'||e.code===bind.jump)&&!e.repeat){e.preventDefault();$('play').click()}return}
   if(e.code==='KeyR'&&!Object.values(bind).includes('KeyR')&&!e.repeat){retry();return}
   let any=false;for(const a in bind)if(bind[a]===e.code){any=true;if(!e.repeat)press(a,'k')}
   if(any||/^Arrow|^Space/.test(e.code))e.preventDefault()});
 addEventListener('keyup',e=>{for(const a in bind)if(bind[a]===e.code)release(a,'k')});
-addEventListener('blur',()=>{clearKeys();if(!paused&&!S.win)setPause(true)});
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&!paused&&!S.win)setPause(true)});
+addEventListener('blur',()=>{clearKeys();if(!paused&&(!S.win||scene))setPause(true)});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&!paused&&(!S.win||scene))setPause(true)});
 const PB={0:'jump',2:'act',1:'cyc',4:'c0',3:'c1',5:'c2',12:'up',13:'down',14:'left',15:'right'};let gpOn=false,gpStart=false;
 function pollPad(){let g;try{g=[...navigator.getGamepads()].find(Boolean)}catch{}if(!g)return;if(!gpOn){gpOn=true;$('padinfo').textContent='Gamepad connected'}
   for(const b in PB){g.buttons[b]?.pressed?press(PB[b],'g'):release(PB[b],'g')}
@@ -1173,13 +1210,13 @@ function levelsUI(v){$('lv').hidden=!v;if(!v)return;$('lvt').textContent='Levels
   $('l-'+(LV.hidden?MENU[0]:LV).id).focus({preventScroll:true})}
 $('lvs').onclick=e=>{const b=e.target.closest('button');if(b)play(MENU[b.dataset.n])};
 /* debug: straight to the boss, for playtesting */
-const toBoss=d=>{const l=LEVELS.find(l=>l.boss?.kind==='droid');play(l);endScene();S.seen=1;S.debug=d;S.cp=CP.length-1;respawn();S.flag={...S.flag,close:1,fallen:1,...d===2&&{fight:1}};S.cap=null;snapCam()};$('bBoss').onclick=()=>toBoss(1);$('bBoss2').onclick=()=>toBoss(2);
+const toBoss=d=>{const l=LEVELS.find(l=>l.boss?.kind==='droid');play(l);endScene();S.seen=1;S.debug=d;S.cp=l.boss.run-(d===3?0:1);respawn();S.flag={...S.flag,close:1,fallen:1,...d===2&&{fight:1}};S.cap=null;snapCam()};$('bBoss').onclick=()=>toBoss(1);$('bBoss2').onclick=()=>toBoss(2);$('bBoss3').onclick=()=>toBoss(3);
 $('bLv').onclick=()=>levelsUI(true);$('lvx').onclick=()=>{levelsUI(false);$('play').focus({preventScroll:true})};
 function showWin(){if(!S.win)return;const g=S.notes.reduce((a,c)=>a+c,0),b=done[LV.id],nb=!b||S.t<b.t,n=nextLevel();if(!S.debug){done[LV.id]={t:nb?S.t:b.t,g:Math.max(g,b?.g||0)};save('mm-levels',done)}if(n&&!LV.hidden)save('mm-last',{id:n.id});
   setPause(true);$('ovt').textContent=LV.hidden||chapterOf(LV).levels.at(-1)!==LV?'Level clear':LV.last?'Stage clear':`${chapterOf(LV).name.split(':')[0]} clear`;$('ovp').textContent=`${LV.name}. Time ${fmt(S.t)}${S.debug?', started at the boss, not saved':nb?', your best yet':`, best ${fmt(b.t)}`}. Longest chain ${S.best}, gems ${g} of ${NOTES.length}, falls ${S.deaths}.${LV.note?' '+LV.note:''}`;$('play').textContent=n&&!LV.hidden?'Next level':'Levels';$('again').textContent='Play again'}
-const go=()=>{if(!S.win)return setPause(false);const n=nextLevel();n&&!LV.hidden?play(n):levelsUI(true)};
+const go=()=>{if(!S.win||scene)return setPause(false);const n=nextLevel();n&&!LV.hidden?play(n):levelsUI(true)};
 $('skip').onclick=()=>{endScene();cv.focus({preventScroll:true})};$('play').onclick=go;$('again').onclick=restart;
-$('bPause').onclick=()=>{levelsUI(false);S.win?go():setPause(!paused);$('bPause').blur()};$('bCp').onclick=()=>{retry();$('bCp').blur()};
+$('bPause').onclick=()=>{levelsUI(false);S.win&&!scene?go():setPause(!paused);$('bPause').blur()};$('bCp').onclick=()=>{retry();$('bCp').blur()};
 const sndUI=()=>$('bSnd').textContent='Sound: '+(sndOn?'on':'off');sndUI();
 $('bSnd').onclick=()=>{sndOn=!sndOn;opt.snd=sndOn;save('mm-opt',opt);if(mast)mast.gain.value=sndOn?.5:0;sndUI();$('bSnd').blur()};
 $('bFs').onclick=()=>{$('bFs').blur();try{document.fullscreenElement?document.exitFullscreen():$('stage').requestFullscreen()?.catch(()=>{$('bFs').textContent='Full screen unavailable'})}catch{$('bFs').textContent='Full screen unavailable'}};
